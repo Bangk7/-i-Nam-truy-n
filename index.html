@@ -1,559 +1,284 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Đại Nam Nhất Thống Chí - Mobile</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Hào Kiệt Việt Nam 6v6</title>
 <style>
   :root {
-    --bg: #14110f;
-    --panel: #211b17;
-    --panel-2: #2c241e;
+    --bg: #14100d;
+    --panel: #221a14;
+    --panel-2: #2d2219;
     --gold: #e6b85c;
-    --gold-dim: #9e7932;
-    --text: #f5ebd6;
-    --muted: #b8a88a;
-    --ally: #3b82f6;
-    --enemy: #ef4444;
-    --neutral: #9ca3af;
-    --ok: #22c55e;
+    --gold-soft: #9c7938;
+    --text: #f6efe2;
+    --muted: #b9aa92;
+    --ally: #2b6cb0;
+    --enemy: #9b2c2c;
+    --hp: #38a169;
+    --rage: #ecc94b;
+    --border: #4a3828;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
   body {
     margin: 0;
+    padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-family: system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    height: 100dvh;
-    overflow: hidden;
   }
-  header {
-    background: var(--panel);
-    border-bottom: 1px solid var(--gold-dim);
-    padding: 8px 12px;
+  .top-bar {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
     gap: 8px;
     flex-wrap: wrap;
   }
-  .title {
-    font-weight: 800;
+  .title-box {
+    font-weight: 700;
     font-size: 15px;
     color: var(--gold);
-    letter-spacing: 0.5px;
   }
-  .stats {
+  .res-group {
     display: flex;
-    gap: 10px;
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .stat span { color: var(--gold); }
-  #game-wrap {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    background: #1b1713;
-  }
-  #hud-bottom {
-    background: var(--panel);
-    border-top: 1px solid var(--gold-dim);
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
     gap: 8px;
+    font-size: 12px;
+    flex-wrap: wrap;
   }
-  #city-info {
+  .res-pill {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+  .main-wrap {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+  }
+  .card-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .box-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: var(--panel-2);
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(230,184,92,0.25);
+    margin-bottom: 8px;
     font-size: 13px;
+    color: var(--gold);
+    font-weight: 600;
   }
-  .badge {
-    padding: 2px 8px;
-    border-radius: 999px;
+  .battle-grid-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .side-panel {
+    background: #19130f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .side-label {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .ally-label { color: #63b3ed; }
+  .enemy-label { color: #fc8181; }
+  .row-title {
+    font-size: 10px;
+    color: var(--muted);
+    margin: 4px 0 3px;
+  }
+  .slots-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .unit-slot {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 4px;
+    min-height: 74px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+  }
+  .unit-slot.empty {
+    border-style: dashed;
+    color: var(--muted);
+    justify-content: center;
+    font-size: 11px;
+  }
+  .unit-slot.active-turn {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(230, 184, 92, 0.45);
+  }
+  .unit-slot.selected-slot {
+    border-color: #63b3ed;
+    box-shadow: 0 0 0 2px rgba(99, 179, 237, 0.45);
+  }
+  .unit-slot.dead {
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+  .u-name {
     font-size: 11px;
     font-weight: 700;
-    color: #fff;
+    line-height: 1.15;
   }
-  .b-ally { background: var(--ally); }
-  .b-enemy { background: var(--enemy); }
-  .b-neutral { background: #52525b; }
-  .actions {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-  button {
-    background: linear-gradient(180deg, #3a2e23, #271e17);
-    color: var(--text);
-    border: 1px solid var(--gold-dim);
-    border-radius: 8px;
-    padding: 9px 6px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  button:active { transform: scale(0.97); filter: brightness(1.15); }
-  button:disabled { opacity: 0.42; cursor: not-allowed; }
-  button.primary {
-    background: linear-gradient(180deg, #c89436, #8f6318);
-    color: #140e05;
-    border-color: var(--gold);
-  }
-  button.danger {
-    background: linear-gradient(180deg, #b91c1c, #7f1d1d);
-    border-color: #f87171;
-  }
-  #log {
-    font-size: 12px;
+  .u-role {
+    font-size: 9px;
     color: var(--muted);
-    background: #171310;
-    border-radius: 6px;
-    padding: 6px 8px;
-    max-height: 46px;
-    overflow-y: auto;
-    line-height: 1.35;
   }
-  .top-mini {
+  .bar-wrap {
+    width: 100%;
+    height: 5px;
+    background: #0d0907;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  .hp-fill {
+    height: 100%;
+    background: var(--hp);
+    transition: width 0.2s;
+  }
+  .rage-fill {
+    height: 100%;
+    background: var(--rage);
+    transition: width 0.2s;
+  }
+  .u-hp-text {
+    font-size: 9px;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .controls-bar {
     display: flex;
     gap: 6px;
-    align-items: center;
+    flex-wrap: wrap;
   }
-  .mini-btn {
-    padding: 4px 8px;
+  button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--gold-soft);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1;
+    min-width: 84px;
+  }
+  button.primary {
+    background: var(--gold);
+    color: #1a120b;
+    border-color: var(--gold);
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .log-box {
+    background: #120d0a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    height: 92px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #eadcc4;
+  }
+  .log-line {
+    margin-bottom: 3px;
+  }
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .hero-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hero-card.locked {
+    opacity: 0.55;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .hero-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .hero-lv {
     font-size: 11px;
+    background: #17110d;
+    padding: 2px 6px;
     border-radius: 6px;
+  }
+  .hero-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .hero-skill {
+    font-size: 11px;
+    color: #f3e6cf;
+    line-height: 1.3;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .hero-actions button {
+    padding: 6px;
+    font-size: 11px;
+    min-width: 0;
+  }
+  @media (max-width: 540px) {
+    .battle-grid-wrap {
+      grid-template-columns: 1fr;
+    }
+    .roster-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 </head>
-<body>
-<header>
-  <div>
-    <div class="title">ĐẠI NAM NHẤT THỐNG CHÍ</div>
-  </div>
-  <div class="stats">
-    <div class="stat">Năm: <span id="st-year">1802</span></div>
-    <div class="stat">Ngân: <span id="st-gold">500</span></div>
-    <div class="stat">Lương: <span id="st-food">400</span></div>
-    <div class="stat">Thành: <span id="st-cities">1/6</span></div>
-  </div>
-  <div class="top-mini">
-    <button class="mini-btn" id="btn-sound">🔊</button>
-    <button class="mini-btn" id="btn-reset">Chơi lại</button>
-  </div>
-</header>
-
-<div id="game-wrap">
-  <canvas id="mapCanvas"></canvas>
-</div>
-
-<div id="hud-bottom">
-  <div id="city-info">
-    <div>
-      <strong id="c-name">Phú Xuân</strong>
-      <span id="c-owner" class="badge b-ally">Ta</span>
-      <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="c-detail">Quân: 120 | Thuế: +60 ngân, +50 lương</div>
-    </div>
-    <div style="text-align:right;font-size:12px;color:var(--gold);" id="c-hint">Chọn 1 thành</div>
-  </div>
-
-  <div class="actions">
-    <button id="btn-recruit">Chiêu mộ<br><small style="font-weight:400">60 Ngân/40 Lương</small></button>
-    <button id="btn-develop">Khai khẩn<br><small style="font-weight:400">80 Ngân</small></button>
-    <button id="btn-attack" class="danger">Xuất quân<br><small style="font-weight:400">Đánh thành kề</small></button>
-    <button id="btn-next" class="primary">Qua năm<br><small style="font-weight:400">Thu &amp; AI đi</small></button>
-  </div>
-
-  <div id="log">Chào mừng! Hãy chiêu mộ quân ở Phú Xuân rồi đánh chiếm các vùng lân cận để nhất thống Đại Nam.</div>
-</div>
-
-<script>
-const SAVE_KEY = 'dainam_nhatthongchi_v1';
-
-const INITIAL_CITIES = [
-  { id: 'bac', name: 'Bắc Thành', x: 0.52, y: 0.16, owner: 'enemy', troops: 140, dev: 2, neighbors: ['thanh'] },
-  { id: 'thanh', name: 'Thanh - Nghệ', x: 0.45, y: 0.34, owner: 'neutral', troops: 90, dev: 1, neighbors: ['bac', 'phu'] },
-  { id: 'phu', name: 'Phú Xuân', x: 0.56, y: 0.50, owner: 'ally', troops: 140, dev: 2, neighbors: ['thanh', 'quang'] },
-  { id: 'quang', name: 'Quảng Nam', x: 0.63, y: 0.63, owner: 'enemy', troops: 110, dev: 2, neighbors: ['phu', 'gia'] },
-  { id: 'gia', name: 'Gia Định', x: 0.46, y: 0.80, owner: 'neutral', troops: 100, dev: 2, neighbors: ['quang', 'tay'] },
-  { id: 'tay', name: 'Hà Tiên - Tây', x: 0.28, y: 0.87, owner: 'enemy', troops: 95, dev: 1, neighbors: ['gia'] }
-];
-
-let state = loadState() || newState();
-let selectedId = 'phu';
-let soundOn = true;
-let audioCtx = null;
-
-function newState() {
-  return {
-    year: 1802,
-    gold: 500,
-    food: 420,
-    cities: JSON.parse(JSON.stringify(INITIAL_CITIES)),
-    won: false,
-    lost: false
-  };
-}
-
-function saveState() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
-}
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && Array.isArray(parsed.cities) && parsed.cities.length === 6) return parsed;
-  } catch (e) {}
-  return null;
-}
-
-function beep(freq = 440, dur = 0.09, type = 'triangle') {
-  if (!soundOn) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
-}
-
-function logMsg(msg) {
-  const el = document.getElementById('log');
-  el.textContent = msg;
-  el.scrollTop = el.scrollHeight;
-}
-
-function getCity(id) {
-  return state.cities.find(c => c.id === id);
-}
-
-function getReachableEnemyCities(fromCity) {
-  if (!fromCity || fromCity.owner !== 'ally') return [];
-  return fromCity.neighbors
-    .map(nid => getCity(nid))
-    .filter(c => c && c.owner !== 'ally');
-}
-
-function incomeOf(city) {
-  return {
-    gold: 35 + city.dev * 18,
-    food: 30 + city.dev * 15
-  };
-}
-
-function recruit() {
-  if (state.won || state.lost) return;
-  const c = getCity(selectedId);
-  if (!c || c.owner !== 'ally') return logMsg('Hãy chọn một thành thuộc quyền kiểm soát của ta để chiêu mộ.');
-  if (state.gold < 60 || state.food < 40) return logMsg('Không đủ Ngân hoặc Lương để chiêu mộ thêm 50 quân.');
-  state.gold -= 60;
-  state.food -= 40;
-  c.troops += 50;
-  beep(520, 0.1);
-  logMsg(`Chiêu mộ thành công +50 quân tại ${c.name} (Tổng: ${c.troops}).`);
-  syncUI();
-}
-
-function develop() {
-  if (state.won || state.lost) return;
-  const c = getCity(selectedId);
-  if (!c || c.owner !== 'ally') return logMsg('Chỉ có thể khai khẩn thành thuộc phe ta.');
-  if (c.dev >= 5) return logMsg(`${c.name} đã đạt mức khai khẩn tối đa (Cấp 5).`);
-  if (state.gold < 80) return logMsg('Cần 80 Ngân để khai khẩn nâng cấp.');
-  state.gold -= 80;
-  c.dev += 1;
-  beep(620, 0.12);
-  logMsg(`Khai khẩn ${c.name} lên Cấp ${c.dev}, tăng sản lượng thuế và lương thực.`);
-  syncUI();
-}
-
-function attackCity() {
-  if (state.won || state.lost) return;
-  const from = getCity(selectedId);
-  if (!from || from.owner !== 'ally') return logMsg('Hãy chọn thành của ta làm điểm xuất quân.');
-  if (from.troops <= 35) return logMsg(`${from.name} cần ít nhất trên 35 quân để xuất trận (để lại lực lượng giữ thành).`);
-
-  const targets = getReachableEnemyCities(from);
-  if (!targets.length) return logMsg(`Không có thành lân cận nào ngoài phe ta từ ${from.name}.`);
-
-  // Chọn mục tiêu có ít quân nhất trong các thành kề
-  targets.sort((a, b) => a.troops - b.troops);
-  const target = targets[0];
-
-  const sendTroops = from.troops - 25;
-  from.troops = 25;
-
-  // Hệ số địa hình & khai khẩn nhẹ
-  const atkPower = sendTroops * (1 + (Math.random() * 0.24 - 0.10));
-  const defPower = target.troops * (1.08 + target.dev * 0.04);
-
-  if (atkPower > defPower) {
-    const survivors = Math.max(15, Math.round(sendTroops - defPower * 0.82));
-    target.owner = 'ally';
-    target.troops = survivors;
-    selectedId = target.id;
-    beep(740, 0.18, 'sawtooth');
-    logMsg(`Đại thắng! Chiếm được ${target.name} từ ${from.name}, còn lại ${survivors} quân trấn giữ.`);
-  } else {
-    const remDef = Math.max(10, Math.round(target.troops - atkPower * 0.65));
-    target.troops = remDef;
-    beep(210, 0.2, 'sawtooth');
-    logMsg(`Công thành ${target.name} bất bại! Quân địch còn ${remDef}; ${from.name} để lại 25 quân phòng thủ.`);
-  }
-  checkEndState();
-  syncUI();
-}
-
-function nextYear() {
-  if (state.won || state.lost) return;
-  state.year += 1;
-
-  // Thu nhập các thành của ta
-  let addG = 0, addF = 0;
-  state.cities.forEach(c => {
-    if (c.owner === 'ally') {
-      const inc = incomeOf(c);
-      addG += inc.gold;
-      addF += inc.food;
-    } else {
-      // Phe khác tăng quân nhẹ mỗi năm
-      c.troops += 14 + c.dev * 4;
-    }
-  });
-  state.gold += addG;
-  state.food += addF;
-
-  // Địch lân cận có thể đánh thành của ta
-  const allyCities = state.cities.filter(c => c.owner === 'ally');
-  for (const ac of allyCities) {
-    const attackers = ac.neighbors
-      .map(nid => getCity(nid))
-      .filter(nc => nc && nc.owner === 'enemy' && nc.troops > ac.troops + 25);
-
-    if (attackers.length && Math.random() < 0.45) {
-      const enemy = attackers[0];
-      const raid = Math.max(20, enemy.troops - 30);
-      enemy.troops = 30;
-      if (raid > ac.troops * 1.05) {
-        const left = Math.max(15, Math.round(raid - ac.troops * 0.8));
-        ac.owner = 'enemy';
-        ac.troops = left;
-        beep(180, 0.2, 'square');
-        logMsg(`Năm ${state.year}: +${addG} Ngân, +${addF} Lương. Địch từ ${enemy.name} đánh chiếm ${ac.name}!`);
-        break;
-      } else {
-        ac.troops = Math.max(10, Math.round(ac.troops - raid * 0.7));
-        logMsg(`Năm ${state.year}: +${addG} Ngân, +${addF} Lương. Ta đẩy lui quân địch từ ${enemy.name} tại ${ac.name}!`);
-        break;
-      }
-    }
-  }
-
-  if (document.getElementById('log').textContent.startsWith('Chào mừng') ||
-      !document.getElementById('log').textContent.includes(`Năm ${state.year}:`)) {
-    beep(480, 0.08);
-    logMsg(`Năm ${state.year}: Thu hoạch +${addG} Ngân, +${addF} Lương.`);
-  }
-
-  checkEndState();
-  syncUI();
-}
-
-function checkEndState() {
-  const allyCount = state.cities.filter(c => c.owner === 'ally').length;
-  if (allyCount === state.cities.length) {
-    state.won = true;
-    logMsg(`🎉 Nhất thống giang sơn năm ${state.year}! Bạn đã làm chủ toàn bộ Đại Nam.`);
-  } else if (allyCount === 0) {
-    state.lost = true;
-    logMsg(`💀 Cơ đồ suy tàn năm ${state.year}. Bấm "Chơi lại" để bắt đầu cuộc chinh phục mới.`);
-  }
-}
-
-function syncUI() {
-  saveState();
-  const allyCount = state.cities.filter(c => c.owner === 'ally').length;
-  document.getElementById('st-year').textContent = state.year;
-  document.getElementById('st-gold').textContent = state.gold;
-  document.getElementById('st-food').textContent = state.food;
-  document.getElementById('st-cities').textContent = `${allyCount}/${state.cities.length}`;
-
-  const c = getCity(selectedId) || state.cities[0];
-  const badge = document.getElementById('c-owner');
-  badge.className = 'badge ' + (c.owner === 'ally' ? 'b-ally' : c.owner === 'enemy' ? 'b-enemy' : 'b-neutral');
-  badge.textContent = c.owner === 'ally' ? 'Ta' : c.owner === 'enemy' ? 'Địch' : 'Trung lập';
-
-  document.getElementById('c-name').textContent = `${c.name} (Cấp ${c.dev})`;
-  const inc = incomeOf(c);
-  document.getElementById('c-detail').textContent = `Quân: ${c.troops} | Sản lượng: +${inc.gold} Ngân, +${inc.food} Lương`;
-
-  const targets = getReachableEnemyCities(c);
-  document.getElementById('c-hint').textContent =
-    c.owner === 'ally'
-      ? (targets.length ? `Kề địch: ${targets.map(t => t.name).join(', ')}` : 'Không có địch kề')
-      : 'Chạm thành để xem';
-
-  document.getElementById('btn-recruit').disabled = state.won || state.lost || c.owner !== 'ally';
-  document.getElementById('btn-develop').disabled = state.won || state.lost || c.owner !== 'ally' || c.dev >= 5;
-  document.getElementById('btn-attack').disabled = state.won || state.lost || c.owner !== 'ally' || targets.length === 0;
-  document.getElementById('btn-next').disabled = state.won || state.lost;
-
-  drawMap();
-}
-
-const canvas = document.getElementById('mapCanvas');
-const ctx = canvas.getContext('2d');
-
-function resizeCanvas() {
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawMap();
-}
-
-function drawMap() {
-  const rect = canvas.getBoundingClientRect();
-  const w = rect.width;
-  const h = rect.height;
-  if (!w || !h) return;
-
-  ctx.clearRect(0, 0, w, h);
-
-  // Nền biển & dải đất gợi hình chữ S cách điệu
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, '#18222d');
-  grad.addColorStop(1, '#121820');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-
-  // Vẽ đường nối các vùng
-  ctx.save();
-  ctx.strokeStyle = 'rgba(230, 184, 92, 0.35)';
-  ctx.lineWidth = 2.5;
-  ctx.setLineDash([6, 5]);
-  const drawn = new Set();
-  for (const c of state.cities) {
-    for (const nid of c.neighbors) {
-      const key = [c.id, nid].sort().join('-');
-      if (drawn.has(key)) continue;
-      drawn.add(key);
-      const nb = getCity(nid);
-      if (!nb) continue;
-      ctx.beginPath();
-      ctx.moveTo(c.x * w, c.y * h);
-      ctx.lineTo(nb.x * w, nb.y * h);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-
-  // Vẽ từng thành/vùng
-  for (const c of state.cities) {
-    const cx = c.x * w;
-    const cy = c.y * h;
-    const isSel = c.id === selectedId;
-    const r = isSel ? 24 : 20;
-
-    if (isSel) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = c.owner === 'ally' ? '#2563eb' : c.owner === 'enemy' ? '#dc2626' : '#6b7280';
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#f5ebd6';
-    ctx.stroke();
-
-    // Số quân bên trong
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(c.troops), cx, cy);
-
-    // Tên thành bên cạnh
-    ctx.font = 'bold 12px system-ui, sans-serif';
-    ctx.fillStyle = '#f5ebd6';
-    ctx.textAlign = cx > w * 0.5 ? 'left' : 'right';
-    const lx = cx > w * 0.5 ? cx + r + 8 : cx - r - 8;
-    ctx.fillText(`${c.name} (C${c.dev})`, lx, cy - 2);
-  }
-}
-
-canvas.addEventListener('pointerdown', (e) => {
-  const rect = canvas.getBoundingClientRect();
-  const px = e.clientX - rect.left;
-  const py = e.clientY - rect.top;
-  const w = rect.width;
-  const h = rect.height;
-
-  let best = null;
-  let bestDist = 38;
-  for (const c of state.cities) {
-    const d = Math.hypot(px - c.x * w, py - c.y * h);
-    if (d < bestDist) {
-      bestDist = d;
-      best = c;
-    }
-  }
-  if (best) {
-    selectedId = best.id;
-    beep(420, 0.05, 'sine');
-    syncUI();
-  }
-});
-
-document.getElementById('btn-recruit').addEventListener('click', recruit);
-document.getElementById('btn-develop').addEventListener('click', develop);
-document.getElementById('btn-attack').addEventListener('click', attackCity);
-document.getElementById('btn-next').addEventListener('click', nextYear);
-document.getElementById('btn-reset').addEventListener('click', () => {
-  state = newState();
-  selectedId = 'phu';
-  logMsg('Đã khởi tạo ván mới năm 1802.');
-  syncUI();
-});
-document.getElementById('btn-sound').addEventListener('click', (e) => {
-  soundOn = !soundOn;
-  e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
-});
-
-window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
-syncUI();
-</script>
-</body>
-</html>
