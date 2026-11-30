@@ -7,14 +7,10 @@
 <style>
   :root {
     --gold: #f6c868;
-    --gold-deep: #9e6318;
     --brown-dark: #281409;
-    --brown-mid: #472410;
     --parchment: #efe3cc;
-    --parchment-2: #e2d1b2;
     --ink: #381e0e;
     --text: #fff8eb;
-    --muted: #d8c3a3;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
@@ -51,11 +47,7 @@
     pointer-events: none;
   }
   .top-hud > * { pointer-events: auto; }
-  .player-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .player-bar { display: flex; align-items: center; gap: 8px; }
   .avatar-wrap {
     position: relative;
     width: 50px;
@@ -143,16 +135,17 @@
     cursor: pointer;
   }
 
-  /* ================== CÁC MÀN HÌNH CHÍNH ================== */
+  /* ================== FIX CHUYỂN MÀN HÌNH TUYỆT ĐỐI ================== */
   .screen {
     position: absolute;
     inset: 0;
-    display: none;
+    display: none !important;
     overflow: hidden;
   }
-  .screen.active { display: block; }
+  .screen.active.block-screen { display: block !important; }
+  .screen.active.flex-screen { display: flex !important; }
 
-  /* 1. MÀN HÌNH THÀNH CHÍNH (ẢNH 1 & 2) */
+  /* 1. THÀNH CHÍNH */
   .city-world {
     position: absolute;
     top: 0;
@@ -166,7 +159,6 @@
     background-repeat: no-repeat;
   }
   .city-world.dragging { cursor: grabbing; }
-
   .building-node {
     position: absolute;
     transform: translate(-50%, -50%);
@@ -200,9 +192,6 @@
     background: linear-gradient(180deg, #87919b 0%, #505861 100%);
     border-color: #e6ecf2;
   }
-  .building-node:active .scroll-plaque { transform: scale(0.95); }
-
-  /* Lưới 3 hàng sự kiện như ảnh 1-2 */
   .city-events-wrap {
     position: absolute;
     top: 66px;
@@ -275,8 +264,6 @@
     text-overflow: ellipsis;
     text-align: center;
   }
-
-  /* Cụm nút thoi & nhiệm vụ ở Thành Chính */
   .right-dock {
     position: absolute;
     right: 10px;
@@ -300,7 +287,6 @@
     cursor: pointer;
   }
   .diamond-btn span { transform: rotate(-45deg); font-size: 15px; }
-  .diamond-btn:active { transform: rotate(45deg) scale(0.92); }
   .sub-dock-row {
     position: absolute;
     right: 58px;
@@ -311,7 +297,6 @@
   }
   .diamond-btn.sm { width: 31px; height: 31px; }
   .diamond-btn.sm span { font-size: 13px; }
-
   .quest-box {
     position: absolute;
     left: 8px;
@@ -342,12 +327,11 @@
   .quest-text { font-size: 10px; line-height: 1.25; }
   .quest-reward { color: #ffd166; font-weight: 700; }
 
-  /* ================== 2 & 3. MÀN VÕ TƯỚNG & ĐỒ GIÁM (ẢNH 3 & 4) ================== */
+  /* 2 & 3. VÕ TƯỚNG, ĐỒ GIÁM & TÚI ĐỒ */
   .parchment-screen {
     background: linear-gradient(180deg, #633b20 0%, #efe3cc 14%, #e5d5b7 100%);
     color: var(--ink);
     padding: 66px 8px 72px;
-    display: flex;
     flex-direction: column;
   }
   .sub-header-bar {
@@ -390,17 +374,8 @@
     cursor: pointer;
     box-shadow: 0 2px 5px rgba(0,0,0,0.25);
   }
-
-  .card-scroll-area {
-    flex: 1;
-    overflow-y: auto;
-    padding: 2px;
-  }
-  .hero-grid-4 {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
+  .card-scroll-area { flex: 1; overflow-y: auto; padding: 2px; }
+  .hero-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .g-card {
     position: relative;
     background: linear-gradient(180deg, #4f311b, #2b180b);
@@ -413,11 +388,6 @@
     box-shadow: 0 3px 6px rgba(0,0,0,0.3);
   }
   .g-card.deployed { border-color: #ff595e; box-shadow: 0 0 8px rgba(255, 89, 94, 0.7); }
-  .g-card.tier-thanh { border-color: #ff4d6d; }
-  .g-card.tier-de { border-color: #ffbe0b; }
-  .g-card.tier-danhtuong { border-color: #c77dff; }
-  .g-card.tier-muuthan { border-color: #4cc9f0; }
-
   .g-art {
     position: relative;
     width: 100%;
@@ -441,6 +411,7 @@
     background: #8f2d14;
     border: 1px solid #ffd166;
     color: #fff;
+    z-index: 2;
   }
   .g-lv-badge {
     position: absolute;
@@ -450,6 +421,7 @@
     font-weight: 800;
     color: #9ef01a;
     text-shadow: 0 1px 2px #000;
+    z-index: 2;
   }
   .g-rarity-badge {
     position: absolute;
@@ -460,6 +432,7 @@
     font-style: italic;
     color: #ffd166;
     text-shadow: 0 1px 3px #000;
+    z-index: 2;
   }
   .g-deployed-tag {
     position: absolute;
@@ -471,6 +444,7 @@
     padding: 0 4px;
     font-size: 8px;
     font-weight: 900;
+    z-index: 2;
   }
   .g-stars {
     position: absolute;
@@ -481,6 +455,7 @@
     color: #ffd166;
     letter-spacing: -1px;
     text-shadow: 0 1px 2px #000;
+    z-index: 2;
   }
   .g-name {
     margin-top: 2px;
@@ -492,7 +467,6 @@
     text-overflow: ellipsis;
     color: #fff3d6;
   }
-
   .resonance-note {
     text-align: center;
     font-size: 10px;
@@ -500,13 +474,7 @@
     color: #5c3317;
     padding: 4px 0 2px;
   }
-  .faction-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 3px;
-    padding: 3px 0;
-  }
+  .faction-bar { display: flex; align-items: center; justify-content: space-between; gap: 3px; padding: 3px 0; }
   .fac-pill {
     flex: 1;
     padding: 4px 2px;
@@ -514,7 +482,7 @@
     border: 1.5px solid #9c651c;
     background: #3d2110;
     color: #ffe8bd;
-    font-size: 9px;
+    font-size: 8.5px;
     font-weight: 800;
     text-align: center;
     cursor: pointer;
@@ -525,12 +493,7 @@
     color: #261104;
     border-color: #fff3b0;
   }
-  .sub-tab-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
-    padding-top: 3px;
-  }
+  .sub-tab-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding-top: 3px; }
   .sub-tab-btn {
     background: #c8b28e;
     border: 1.5px solid #8a5a2b;
@@ -542,19 +505,9 @@
     text-align: center;
     cursor: pointer;
   }
-  .sub-tab-btn.active {
-    background: #fff3d6;
-    color: #8f2d14;
-    border-color: #c97a16;
-  }
+  .sub-tab-btn.active { background: #fff3d6; color: #8f2d14; border-color: #c97a16; }
 
-  /* ================== 4. MÀN TÚI ĐỒ (ẢNH 5) ================== */
-  .bag-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    padding: 4px;
-  }
+  .bag-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 4px; }
   .bag-slot {
     position: relative;
     aspect-ratio: 1/1;
@@ -567,15 +520,8 @@
     font-size: 22px;
     cursor: pointer;
   }
-  .bag-slot.filled {
-    background: radial-gradient(circle at 30% 30%, #6b3d1e, #2b1508);
-    border-color: #e0a444;
-    box-shadow: inset 0 0 8px rgba(255, 209, 102, 0.35);
-  }
-  .bag-slot.purple {
-    background: radial-gradient(circle at 30% 30%, #7b2cbf, #3c096c);
-    border-color: #e0aaff;
-  }
+  .bag-slot.filled { background: radial-gradient(circle at 30% 30%, #6b3d1e, #2b1508); border-color: #e0a444; }
+  .bag-slot.purple { background: radial-gradient(circle at 30% 30%, #7b2cbf, #3c096c); border-color: #e0aaff; }
   .bag-new {
     position: absolute;
     top: -3px;
@@ -596,23 +542,13 @@
     color: #fff;
     text-shadow: 0 1px 2px #000;
   }
-  .bag-mode-row {
-    display: flex;
-    justify-content: flex-end;
-    gap: 6px;
-    padding: 4px 2px;
-  }
-  .bag-tabs {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 4px;
-  }
+  .bag-mode-row { display: flex; justify-content: flex-end; gap: 6px; padding: 4px 2px; }
+  .bag-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 
-  /* ================== 5. MÀN THẦN THÚ (ẢNH 6) ================== */
+  /* 4. THẦN THÚ */
   .beast-screen {
     background: radial-gradient(circle at 50% 28%, #f3d59b 0%, #8f6b3e 45%, #3d2817 100%);
     padding: 66px 10px 72px;
-    display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
@@ -631,7 +567,7 @@
     background: radial-gradient(circle, #f7d08a 0%, #a8742a 65%, #5c3a11 100%);
     border: 3px solid #ffe7a6;
     box-shadow: 0 12px 24px rgba(0,0,0,0.65);
-    margin-top: -28px;
+    margin-top: -20px;
   }
   .beast-arrow {
     position: absolute;
@@ -651,7 +587,6 @@
   }
   .beast-arrow.left { left: 4px; }
   .beast-arrow.right { right: 4px; }
-
   .beast-info-strip {
     background: rgba(24, 14, 8, 0.86);
     border: 1px solid var(--gold);
@@ -681,12 +616,7 @@
     padding: 8px;
     margin-top: 6px;
   }
-  .task-grid-2 {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-    margin-top: 6px;
-  }
+  .task-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
   .task-card {
     background: #f8efd9;
     border: 1px solid #c99d59;
@@ -695,25 +625,14 @@
     font-size: 9.5px;
     font-weight: 700;
   }
-  .task-foot {
-    margin-top: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
+  .task-foot { margin-top: 4px; display: flex; align-items: center; justify-content: space-between; }
 
-  /* ================== 6. MÀN CHINH CHIẾN (ẢNH 7) ================== */
+  /* 5. CHINH CHIẾN & ANIMATION ĐỨC THÁNH TRẦN */
   .campaign-screen {
     background: linear-gradient(180deg, #689977 0%, #98b588 42%, #4a7856 100%);
     padding: 64px 8px 72px;
   }
-  .camp-top-shortcuts {
-    display: flex;
-    justify-content: flex-end;
-    gap: 6px;
-    position: relative;
-    z-index: 10;
-  }
+  .camp-top-shortcuts { display: flex; justify-content: flex-end; gap: 6px; position: relative; z-index: 10; }
   .camp-badge-btn {
     background: rgba(34, 18, 9, 0.88);
     border: 1.5px solid var(--gold);
@@ -744,38 +663,23 @@
     font-weight: 800;
     cursor: pointer;
   }
-
-  /* Sân giao tranh tuần tra trên đường đá */
   .patrol-arena {
     position: absolute;
     left: 50%;
-    top: 45%;
+    top: 46%;
     transform: translate(-50%, -50%);
-    width: 310px;
-    height: 170px;
+    width: 320px;
+    height: 185px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 12px;
+    padding: 0 8px;
     z-index: 6;
   }
-  .patrol-side {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px 6px;
-  }
-  .mini-unit {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    animation: bobUnit 1.2s infinite ease-in-out;
-  }
-  @keyframes bobUnit {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
-  }
+  .patrol-side { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 6px; }
+  .mini-unit { display: flex; flex-direction: column; align-items: center; }
   .mini-hp {
-    width: 34px;
+    width: 36px;
     height: 4px;
     background: #1b1b1b;
     border: 1px solid #000;
@@ -783,24 +687,35 @@
     overflow: hidden;
     margin-bottom: 2px;
   }
-  .mini-hp > i { display: block; height: 100%; background: #52b788; width: 85%; }
+  .mini-hp > i { display: block; height: 100%; background: #52b788; width: 88%; }
   .mini-hp.enemy > i { background: #e63946; width: 72%; }
   .mini-sprite {
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 48px;
     border-radius: 8px;
-    background: radial-gradient(circle, #f6c868, #7f4f24);
-    border: 1.5px solid #fff3b0;
+    background: radial-gradient(circle, rgba(246,200,104,0.35), rgba(127,79,36,0.2));
+    border: 1px solid rgba(255, 243, 176, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.45);
+    font-size: 18px;
+    overflow: hidden;
   }
-  .mini-sprite.enemy {
-    background: radial-gradient(circle, #c77dff, #3c096c);
-    border-color: #ffccd5;
+  .mini-sprite.enemy { background: radial-gradient(circle, rgba(199,125,255,0.35), rgba(60,9,108,0.25)); border-color: #ffccd5; }
+
+  @keyframes tranIdleBob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(2px, -4px) scale(1.03); }
   }
+  @keyframes tranSlashRush {
+    0% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 0 rgba(255,209,102,0)); }
+    25% { transform: translate(-6px, 4px) scale(0.96); }
+    55% { transform: translate(34px, -16px) scale(1.22); filter: drop-shadow(0 0 12px rgba(255,215,64,0.95)); }
+    80% { transform: translate(16px, -6px) scale(1.08); }
+    100% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 0 rgba(255,209,102,0)); }
+  }
+  .tran-anim-idle { animation: tranIdleBob 1.1s infinite ease-in-out; }
+  .tran-anim-attack { animation: tranSlashRush 0.65s ease-out; }
 
   .afk-chest-box {
     position: absolute;
@@ -834,7 +749,6 @@
     cursor: pointer;
     text-align: center;
   }
-  .challenge-stage-btn:active { transform: scale(0.94); }
 
   /* ================== THANH ĐIỀU HƯỚNG 7 NÚT DƯỚI ĐÁY ================== */
   .bottom-nav {
@@ -899,7 +813,7 @@
     color: #ffd166;
   }
 
-  /* ================== MODAL CHI TIẾT / DÀN TRẬN / TRẬN ĐẤU 6VS6 ================== */
+  /* ================== MODAL ================== */
   .modal-overlay {
     position: absolute;
     inset: 0;
@@ -917,12 +831,7 @@
     align-items: center;
     justify-content: space-between;
   }
-  .modal-body {
-    flex: 1;
-    overflow-y: auto;
-    padding: 10px;
-    user-select: text;
-  }
+  .modal-body { flex: 1; overflow-y: auto; padding: 10px; user-select: text; }
   .close-btn {
     background: #8f2d14;
     color: #fff;
@@ -940,12 +849,7 @@
     padding: 8px;
     margin-top: 7px;
   }
-  .battle-board {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
+  .battle-board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
   .battle-col {
     background: #23140b;
     border: 1px solid rgba(214, 158, 66, 0.5);
@@ -961,13 +865,7 @@
     font-size: 10.5px;
   }
   .b-unit.dead { opacity: 0.4; text-decoration: line-through; }
-  .b-hp-bar {
-    height: 5px;
-    background: #140b06;
-    border-radius: 3px;
-    overflow: hidden;
-    margin-top: 3px;
-  }
+  .b-hp-bar { height: 5px; background: #140b06; border-radius: 3px; overflow: hidden; margin-top: 3px; }
   .b-hp-bar > div { height: 100%; background: #52b788; transition: width 0.25s; }
   .battle-log {
     background: #170d07;
@@ -983,12 +881,11 @@
 </head>
 <body>
 <div class="app-shell" id="appShell">
-  <!-- TOP HUD CHUNG CHO TẤT CẢ MÀN HÌNH -->
   <header class="top-hud">
     <div class="player-bar">
       <div class="avatar-wrap">
         ĐV
-        <span class="lv-tag" id="playerLvTag">5</span>
+        <span class="lv-tag">5</span>
         <span class="age-tag">18+</span>
       </div>
       <div class="meta-col">
@@ -1006,37 +903,16 @@
     </div>
   </header>
 
-  <!-- 1. MÀN HÌNH THÀNH CHÍNH (ẢNH 1 & 2) -->
-  <section class="screen active" id="screen-city">
+  <!-- 1. THÀNH CHÍNH -->
+  <section class="screen block-screen active" id="screen-city">
     <div class="city-world" id="cityWorld">
-      <div class="building-node" style="left:17%;top:49%;" data-building="Phủ Thành Chủ">
-        <div class="building-glow"></div>
-        <div class="scroll-plaque">Phủ<br/>Thành<br/>Chủ</div>
-      </div>
-      <div class="building-node" style="left:9%;top:68%;" data-building="Ngưng Hương Các">
-        <div class="building-glow"></div>
-        <div class="scroll-plaque silver">Ngưng<br/>Hương<br/>Các</div>
-      </div>
-      <div class="building-node" style="left:25%;top:62%;" data-building="Xưởng">
-        <div class="building-glow"></div>
-        <div class="scroll-plaque silver">Xưởng</div>
-      </div>
-      <div class="building-node" style="left:45%;top:53%;" data-building="Thông Thiên Tháp">
-        <div class="building-glow"></div>
-        <div class="scroll-plaque silver">Thông<br/>Thiên<br/>Tháp</div>
-      </div>
-      <div class="building-node" style="left:72%;top:47%;" data-building="Chiêu Mộ Võ Tướng">
-        <div class="building-glow"></div>
-        <div class="scroll-plaque">Chiêu<br/>Mộ<br/>Võ<br/>Tướng</div>
-      </div>
-      <div class="building-node" style="left:64%;top:68%;" data-building="Quân Cơ Nội Các">
-        <div class="building-glow"></div>
-        <div class="scroll-plaque">Quân<br/>Cơ<br/>Nội<br/>Các</div>
-      </div>
-      <div class="building-node" style="left:89%;top:65%;" data-building="Lôi Đài">
-        <div class="building-glow"></div>
-        <div class="scroll-plaque silver">Lôi<br/>Đài</div>
-      </div>
+      <div class="building-node" style="left:17%;top:49%;" data-building="Phủ Thành Chủ"><div class="building-glow"></div><div class="scroll-plaque">Phủ<br/>Thành<br/>Chủ</div></div>
+      <div class="building-node" style="left:9%;top:68%;" data-building="Ngưng Hương Các"><div class="building-glow"></div><div class="scroll-plaque silver">Ngưng<br/>Hương<br/>Các</div></div>
+      <div class="building-node" style="left:25%;top:62%;" data-building="Xưởng"><div class="building-glow"></div><div class="scroll-plaque silver">Xưởng</div></div>
+      <div class="building-node" style="left:45%;top:53%;" data-building="Thông Thiên Tháp"><div class="building-glow"></div><div class="scroll-plaque silver">Thông<br/>Thiên<br/>Tháp</div></div>
+      <div class="building-node" style="left:72%;top:47%;" data-building="Chiêu Mộ Võ Tướng"><div class="building-glow"></div><div class="scroll-plaque">Chiêu<br/>Mộ<br/>Võ<br/>Tướng</div></div>
+      <div class="building-node" style="left:64%;top:68%;" data-building="Quân Cơ Nội Các"><div class="building-glow"></div><div class="scroll-plaque">Quân<br/>Cơ<br/>Nội<br/>Các</div></div>
+      <div class="building-node" style="left:89%;top:65%;" data-building="Lôi Đài"><div class="building-glow"></div><div class="scroll-plaque silver">Lôi<br/>Đài</div></div>
     </div>
 
     <div class="city-events-wrap">
@@ -1064,10 +940,7 @@
         <div class="ev-item extra-ev" onclick="claimWelfare()"><div class="ev-icon">🦁</div><span class="ev-dot"></span><div class="ev-label">Phúc Lợi<br/>Server Mới</div><div class="ev-timer">3 ngày 09h</div></div>
         <div class="ev-item extra-ev" onclick="claimWelfare()"><div class="ev-icon">🧰</div><div class="ev-label">Quỹ Siêu Hời</div></div>
       </div>
-
-      <div class="marquee-bar" id="marqueeBar">
-        Thành chủ trong [Chiêu Mộ Cao Cấp] đã nhận được anh hùng [Đức Thánh Trần]!
-      </div>
+      <div class="marquee-bar" id="marqueeBar">Thành chủ trong [Chiêu Mộ Cao Cấp] đã nhận được anh hùng [Đức Thánh Trần]!</div>
     </div>
 
     <div class="right-dock">
@@ -1077,7 +950,7 @@
       <div class="diamond-btn" onclick="openLeaderboard()"><span>🏅</span></div>
     </div>
     <div class="sub-dock-row">
-      <div class="diamond-btn sm" onclick="toast('Danh sách hảo hữu trực tuyến: 12/50')"><span>👥</span></div>
+      <div class="diamond-btn sm" onclick="toast('Hảo hữu trực tuyến: 12/50')"><span>👥</span></div>
       <div class="diamond-btn sm" onclick="claimMailReward()"><span>✉️</span></div>
       <div class="diamond-btn sm" onclick="openFormationModal()"><span>🚩</span></div>
     </div>
@@ -1091,8 +964,8 @@
     </div>
   </section>
 
-  <!-- 2. MÀN HÌNH VÕ TƯỚNG & ĐỒ GIÁM (ẢNH 3 & 4) -->
-  <section class="screen parchment-screen" id="screen-heroes">
+  <!-- 2. VÕ TƯỚNG & ĐỒ GIÁM -->
+  <section class="screen flex-screen parchment-screen" id="screen-heroes">
     <div class="sub-header-bar">
       <div class="ribbon-title" id="heroesHeaderTitle">Võ Tướng <span>?</span></div>
       <div style="display:flex;align-items:center;gap:6px;">
@@ -1109,7 +982,7 @@
       Cấp thấp nhất của 6 Võ Tướng cấp cao đầu sẽ chia sẻ cho Tướng khác (Lv.<span id="sharedLvSpan">100</span>)
     </div>
 
-    <div class="faction-bar" id="factionFilterBar">
+    <div class="faction-bar">
       <div class="fac-pill active" data-fac="Toàn">Toàn</div>
       <div class="fac-pill" data-fac="Thánh">Thánh</div>
       <div class="fac-pill" data-fac="Danh tướng">Danh tướng</div>
@@ -1128,8 +1001,8 @@
     </div>
   </section>
 
-  <!-- 3. MÀN HÌNH TÚI ĐỒ (ẢNH 5) -->
-  <section class="screen parchment-screen" id="screen-bag">
+  <!-- 3. TÚI ĐỒ -->
+  <section class="screen flex-screen parchment-screen" id="screen-bag">
     <div class="sub-header-bar">
       <div class="ribbon-title">Túi Đồ</div>
       <div class="slot-counter" id="bagSelectedInfo">Chạm vật phẩm để xem</div>
@@ -1150,8 +1023,8 @@
     </div>
   </section>
 
-  <!-- 4. MÀN HÌNH THẦN THÚ (ẢNH 6) -->
-  <section class="screen beast-screen" id="screen-beast">
+  <!-- 4. THẦN THÚ -->
+  <section class="screen flex-screen beast-screen" id="screen-beast">
     <div class="beast-stage">
       <div style="font-size:12px;font-weight:800;color:#ffe7a6;text-shadow:0 1px 3px #000;" id="beastBannerTitle">Thần Thú Hộ Quốc</div>
       <div id="beastArtWrap" style="margin-top:8px;"></div>
@@ -1165,39 +1038,28 @@
       <div class="beast-tasks-panel">
         <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;">
           <span>Tiến độ hiện tại</span>
-          <span id="beastProgressTxt">2/4</span>
+          <span id="beastProgressTxt">0/4</span>
         </div>
         <div class="task-grid-2" id="beastTasksGrid"></div>
       </div>
     </div>
   </section>
 
-  <!-- 5. MÀN HÌNH CHINH CHIẾN (ẢNH 7) -->
-  <section class="screen campaign-screen" id="screen-campaign">
+  <!-- 5. CHINH CHIẾN -->
+  <section class="screen block-screen campaign-screen" id="screen-campaign">
     <div class="camp-top-shortcuts">
       <div class="camp-badge-btn" onclick="claimAfkChest()">🪙 50Vạn<br/><span style="color:#80ff72;">Được nhận</span></div>
       <div class="camp-badge-btn" onclick="openLeaderboard()">🛡️<br/>BXH Chinh Chiến</div>
       <div class="camp-badge-btn" onclick="claimStageMilestone()">🎁<br/>Thưởng Vượt Ải</div>
-      <div class="camp-badge-btn" onclick="toast('Đang ở Chương 1 — Khởi Nghĩa Non Sông')">⚔️<br/>Chương Chinh Chiến</div>
+      <div class="camp-badge-btn" onclick="toast('Chương 1 — Khởi Nghĩa Non Sông')">⚔️<br/>Chương Chinh Chiến</div>
     </div>
 
     <div class="camp-left-column">
-      <div class="camp-mode-pill" onclick="startStageBattle6v6()">
-        <div style="font-size:16px;">🔥</div>
-        <div>Chinh Chiến<br/>Chính Tuyến</div>
-        <div style="color:#ff9f1c;font-size:8px;">Hiện Tại</div>
-      </div>
-      <div class="camp-mode-pill" onclick="toast('Thám Hiểm Địa Cung mở sau khi vượt Ải 10!')">
-        <div style="font-size:16px;">🕳️</div>
-        <div>Thám Hiểm<br/>Địa Cung</div>
-      </div>
-      <div class="camp-mode-pill" onclick="toast('Khiêu Chiến Thảo Nguyên mở ở Lv12!')">
-        <div style="font-size:16px;">🏕️</div>
-        <div>Khiêu Chiến<br/>Thảo Nguyên</div>
-      </div>
+      <div class="camp-mode-pill" onclick="startStageBattle6v6()"><div style="font-size:16px;">🔥</div><div>Chinh Chiến<br/>Chính Tuyến</div><div style="color:#ff9f1c;font-size:8px;">Hiện Tại</div></div>
+      <div class="camp-mode-pill" onclick="toast('Thám Hiểm Địa Cung mở sau khi vượt Ải 10!')"><div style="font-size:16px;">🕳️</div><div>Thám Hiểm<br/>Địa Cung</div></div>
+      <div class="camp-mode-pill" onclick="toast('Khiêu Chiến Thảo Nguyên mở ở Lv12!')"><div style="font-size:16px;">🏕️</div><div>Khiêu Chiến<br/>Thảo Nguyên</div></div>
     </div>
 
-    <!-- Giao tranh tự động 6vs6 trên bản đồ -->
     <div class="patrol-arena">
       <div class="patrol-side" id="patrolAllies"></div>
       <div class="patrol-side" id="patrolEnemies"></div>
@@ -1206,7 +1068,7 @@
     <div class="afk-chest-box" onclick="claimAfkChest()">
       <div style="font-size:26px;">💰</div>
       <div>
-        <div style="font-size:11px;font-weight:900;color:#ffd166;" id="afkTimerTxt">09:05</div>
+        <div style="font-size:11px;font-weight:900;color:#ffd166;">09:05</div>
         <div style="font-size:9px;color:#80ff72;">Chạm nhận rương treo máy</div>
       </div>
     </div>
@@ -1218,41 +1080,17 @@
     </div>
   </section>
 
-  <!-- THANH ĐIỀU HƯỚNG 7 NÚT DƯỚI ĐÁY -->
+  <!-- THANH ĐIỀU HƯỚNG 7 NÚT -->
   <nav class="bottom-nav">
-    <div class="nav-btn active" data-tab="city" onclick="switchTab('city')">
-      <div class="nav-circle">🏯</div>
-      <div class="nav-label">Thành Chính</div>
-    </div>
-    <div class="nav-btn" data-tab="heroes" onclick="switchTab('heroes')">
-      <div class="nav-circle">⚔️</div>
-      <div class="nav-label">Võ Tướng</div>
-    </div>
-    <div class="nav-btn" data-tab="bag" onclick="switchTab('bag')">
-      <div class="nav-circle">🎒</div>
-      <div class="nav-label">Túi</div>
-    </div>
-    <div class="nav-btn" onclick="toast('Chiến Dịch liên server mở ở Lv15!')">
-      <div class="nav-circle">🗺️</div>
-      <span class="nav-lock">Lv15 mở</span>
-      <div class="nav-label">Chiến Dịch</div>
-    </div>
-    <div class="nav-btn" onclick="toast('Liên Minh bang hội mở ở Lv18!')">
-      <div class="nav-circle">🤝</div>
-      <span class="nav-lock">Lv18 mở</span>
-      <div class="nav-label">Liên Minh</div>
-    </div>
-    <div class="nav-btn" data-tab="beast" onclick="switchTab('beast')">
-      <div class="nav-circle">🐯</div>
-      <div class="nav-label">Thần Thú</div>
-    </div>
-    <div class="nav-btn campaign" data-tab="campaign" onclick="switchTab('campaign')">
-      <div class="nav-circle">🐎</div>
-      <div class="nav-label">Chinh Chiến</div>
-    </div>
+    <div class="nav-btn active" data-tab="city" onclick="switchTab('city')"><div class="nav-circle">🏯</div><div class="nav-label">Thành Chính</div></div>
+    <div class="nav-btn" data-tab="heroes" onclick="switchTab('heroes')"><div class="nav-circle">⚔️</div><div class="nav-label">Võ Tướng</div></div>
+    <div class="nav-btn" data-tab="bag" onclick="switchTab('bag')"><div class="nav-circle">🎒</div><div class="nav-label">Túi</div></div>
+    <div class="nav-btn" onclick="toast('Chiến Dịch liên server mở ở Lv15!')"><div class="nav-circle">🗺️</div><span class="nav-lock">Lv15 mở</span><div class="nav-label">Chiến Dịch</div></div>
+    <div class="nav-btn" onclick="toast('Liên Minh bang hội mở ở Lv18!')"><div class="nav-circle">🤝</div><span class="nav-lock">Lv18 mở</span><div class="nav-label">Liên Minh</div></div>
+    <div class="nav-btn" data-tab="beast" onclick="switchTab('beast')"><div class="nav-circle">🐯</div><div class="nav-label">Thần Thú</div></div>
+    <div class="nav-btn campaign" data-tab="campaign" onclick="switchTab('campaign')"><div class="nav-circle">🐎</div><div class="nav-label">Chinh Chiến</div></div>
   </nav>
 
-  <!-- MODAL ĐA NĂNG (CHI TIẾT TƯỚNG / DÀN TRẬN 6VS6 / TRẬN ĐẤU 6VS6) -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal-head">
       <div style="font-size:14px;font-weight:900;color:var(--gold);" id="modalTitle">Chi tiết</div>
@@ -1263,7 +1101,48 @@
 </div>
 
 <script>
-/* ================== DỮ LIỆU 14 HIỆU ỨNG & 36 ANH HÙNG SỬ VIỆT ================== */
+/* ================== SPRITE ĐỨC THÁNH TRẦN TÁCH NỀN TỰ ĐỘNG ================== */
+const TRAN_CHROMA_SRC = "https://image_generation_content/12033872297687266738";
+let TRAN_CLEAN_DATA_URL = "";
+
+function prepareTranSprite() {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    try {
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, c.width, c.height);
+      const px = data.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        if (r > 180 && b > 180 && g < 110) {
+          px[i + 3] = 0;
+        }
+      }
+      ctx.putImageData(data, 0, 0);
+      TRAN_CLEAN_DATA_URL = c.toDataURL("image/png");
+      renderHeroCards();
+      renderPatrolArena();
+    } catch (_) {
+      TRAN_CLEAN_DATA_URL = TRAN_CHROMA_SRC;
+    }
+  };
+  img.onerror = () => { TRAN_CLEAN_DATA_URL = TRAN_CHROMA_SRC; };
+  img.src = TRAN_CHROMA_SRC;
+}
+
+function renderHeroVisual(h, cls = "") {
+  if (h.id === "duc_thanh_tran" && TRAN_CLEAN_DATA_URL) {
+    return `<img src="${TRAN_CLEAN_DATA_URL}" alt="${h.name}" class="${cls}" style="width:100%;height:100%;object-fit:contain;" />`;
+  }
+  return `<div class="${cls}" style="font-size:28px;filter:drop-shadow(0 3px 4px #000);">${h.icon}</div>`;
+}
+
+/* ================== 36 ANH HÙNG SỬ VIỆT ================== */
 const VIET_EFFECTS = {
   "Hàn Độc Nhập Thể": "Người mang chịu thêm 10% ST, duy trì 2 hiệp, cộng dồn 5 tầng.",
   "Sương Lạnh Trấn Ảnh": "Giảm 20% Công, duy trì 2 hiệp; nếu hiệu quả tự biến mất, có 100% tỷ lệ gây Băng Phong Bất Động 1 hiệp.",
@@ -1280,239 +1159,50 @@ const VIET_EFFECTS = {
   "Hồn Cốt Phản Hồi": "Khi bị tấn công, hồi phục cho người tấn công lượng Sinh Lực bằng 20% ST.",
   "Nhụt Nhuệ Tăng Thương": "Sát thương người mang trạng thái phải chịu tăng 20%, duy trì 2 hiệp."
 };
-
-function sk(slot, name, tag, cd, turn, desc, effects = []) {
-  return { slot, name, tag, cd, turn, desc, effects };
-}
+function sk(slot, name, tag, cd, turn, desc, effects = []) { return { slot, name, tag, cd, turn, desc, effects }; }
 function hero(id, name, faction, rarity, baseLv, stars, color, icon, atk, hp, spd, skills) {
   return { id, name, faction, rarity, baseLv, stars, color, icon, atk, hp, spd, skills };
 }
 
 const HEROES_36 = [
-  hero("tan_vien", "Tản Viên Sơn Thánh", "Thánh", "UTR", 100, 6, "#e63946", "⛰️", 4200, 26500, 118, [
-    sk(1, "Sơn Hà Chấn Động", "Quần Thể / Sát Thương", 2, 1, "Gây 150% ST Vật Lý lên địch Công cao nhất, 60% ST lên địch cùng hàng, giảm 15% Công 2 hiệp."),
-    sk(2, "Non Cao Linh Khí", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Thần Sơn Dời Núi", "Đơn Thể / Cấm Hồi", 4, 2, "Gây 261% ST Vật Lý lên địch máu thấp nhất, giảm 30% Nhận Trị Liệu 2 hiệp.", ["Đoạn Mạch Cấm Hồi"]),
-    sk(4, "Bất Tử Tản Viên", "Bị Động / Buff", 0, 0, "Tăng 5% Bạo, 5% ST Bạo, bỏ qua 5% Thủ.")
-  ]),
-  hero("phu_dong", "Phù Đổng Thiên Vương", "Thánh", "UTR", 100, 6, "#f77f00", "🐎", 4450, 25200, 125, [
-    sk(1, "Ngựa Sắt Phun Lửa", "Quần Thể / Hỏa Công", 4, 1, "Gây 100% ST Vật Lý lên toàn thể địch, 30% gây Hỏa Công Liên Hoàn 2 hiệp.", ["Hỏa Công Liên Hoàn"]),
-    sk(2, "Thánh Khí Trời Ban", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Tốc Độ tăng 10."),
-    sk(3, "Bụi Tre Quét Giặc", "Đơn Thể / Bạo Kích", 4, 2, "Gây 364% ST Vật Lý lên 1 địch hàng trước, tăng 20% Bạo lên mục tiêu trên 60% máu."),
-    sk(4, "Bay Lên Trời Cao", "Bị Động / Buff", 0, 0, "Tăng 10% ST Bạo; với mục tiêu bị Hỏa Công Liên Hoàn tăng thành 20%.", ["Hỏa Công Liên Hoàn"])
-  ]),
-  hero("chu_dong_tu", "Chử Đạo Tổ", "Thánh", "SSR+", 100, 6, "#2a9d8f", "🎋", 3650, 28400, 121, [
-    sk(1, "Tiên Đạo Giao Hòa", "Quần Thể / Trị Liệu", 2, 1, "Hồi [58% Công bản thân] Sinh Lực cho toàn đội, tăng 10% Công 2 hiệp."),
-    sk(2, "Đầm Dạ Trạch Linh", "Bị Động", 0, 0, "Sinh Lực tăng 20%, Công tăng 10%, Né tăng 5%."),
-    sk(3, "Gậy Thần Hóa Phép", "Đơn Thể / Hồi Sinh", 4, 2, "Hồi sinh 1 đồng đội với [110% Công] máu; nếu không ai tử vong hồi [185% Công] cho tướng máu thấp nhất."),
-    sk(4, "Đắc Đạo Thành Tiên", "Bị Động / Trị Liệu", 0, 0, "Tăng 5% hiệu quả Trị Liệu; mỗi lần bị đánh tăng 1% Né tối đa 5 tầng.")
-  ]),
-  hero("lieu_hanh", "Mẫu Liễu Hạnh", "Thánh", "SSR+", 100, 6, "#b5179e", "🪷", 3780, 27900, 122, [
-    sk(1, "Vân Hương Giáng Thế", "Quần Thể / Phản Hồi", 4, 1, "Gây 90% ST Phép lên toàn địch, 50% gây Hồn Cốt Phản Hồi 2 hiệp.", ["Hồn Cốt Phản Hồi"]),
-    sk(2, "Thánh Mẫu Nghi Dung", "Bị Động", 0, 0, "Sinh Lực tăng 20%, Công tăng 10%, Tốc Độ tăng 5."),
-    sk(3, "Chín Tầng Mây Trắng", "Quần Thể / Debuff", 4, 2, "Gây 105% ST Phép toàn địch, 60% gây Nhụt Nhuệ Tăng Thương 2 hiệp.", ["Nhụt Nhuệ Tăng Thương"]),
-    sk(4, "Bất Diệt Mẫu Nghi", "Bị Động / Trị Liệu", 0, 0, "Đồng đội đánh xong chuyển [20% ST] thành trị liệu cho 2 đồng đội máu thấp nhất.")
-  ]),
-
-  hero("ly_thuong_kiet", "Lý Thường Kiệt", "Danh tướng", "SSR+", 100, 5, "#4361ee", "🗡️", 4120, 24800, 116, [
-    sk(1, "Phá Tống Bình Ung", "Đơn Thể / Xuyên Thấu", 2, 1, "Gây 181% ST Vật Lý lên 1 địch hàng trước, xuyên 20% Thủ, tăng 15% Miễn ST 2 hiệp."),
-    sk(2, "Nam Quốc Sơn Hà", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Như Nguyệt Trấn Biên", "Quần Thể / Hút Máu", 4, 2, "Gây tổng [285% Công] ST lên hàng trước; máu dưới 50% hồi [30% ST] Sinh Lực."),
-    sk(4, "Kiệt Tiết Đại Tướng", "Bị Động / Phản Kích", 0, 0, "ST tăng 10%; bị đánh phản kích bằng Phá Tống Bình Ung (50% ST, 30% Hút Máu).")
-  ]),
-  hero("tran_quang_khai", "Trần Quang Khải", "Danh tướng", "SSR+", 1, 5, "#3a86ff", "🛡️", 4080, 25500, 115, [
-    sk(1, "Nộ Triều Xuyên Giáp", "Đơn Thể / Debuff", 2, 1, "Gây 181% ST lên hàng trước, cướp 9% Thủ 2 hiệp, 20% gây Băng Phong Bất Động.", ["Băng Phong Bất Động"]),
-    sk(2, "Nhuệ Khí Tướng Phủ", "Bị Động", 0, 0, "Công tăng 40%, Sinh Lực tăng 20%, Bạo tăng 15%."),
-    sk(3, "Hào Khí Đông A", "Khiên / Buff", 4, 2, "Cấp Hiệu Lệnh Khải Hoàn toàn đội và tạo Khiên [70% Công] cho 3 đồng minh máu thấp.", ["Hiệu Lệnh Khải Hoàn"]),
-    sk(4, "Bạch Đằng Liệt Sóng", "Bồi Đòn", 0, 0, "Đánh thường tăng 20% ST kèm 50% ST Chuẩn; đồng đội đánh chủ động có 40% tỷ lệ bồi đòn.")
-  ]),
-  hero("pham_ngu_lao", "Phạm Ngũ Lão", "Danh tướng", "SSR", 1, 5, "#4895ef", "🔱", 3980, 24600, 114, [
-    sk(1, "Đan Mạch Thương Trận", "Đơn Thể / Xuyên Thấu", 2, 1, "Gây 181% ST lên hàng trước, xuyên 20% Thủ, tăng 15% Miễn ST 2 hiệp."),
-    sk(2, "Binh Thư Tựa Gối", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Thiết Kỵ Phá Vây", "Quần Thể / Hút Máu", 4, 2, "Gây tổng [285% Công] ST hàng trước; máu dưới 50% hồi [30% ST] máu."),
-    sk(4, "Trung Dũng Vô Song", "Bị Động / Phản Kích", 0, 0, "ST tăng 10%; bị đánh phản kích bằng Đan Mạch Thương Trận.")
-  ]),
-  hero("bui_thi_xuan", "Bùi Thị Xuân", "Danh tướng", "SSR", 1, 5, "#f72585", "🏹", 4050, 24100, 119, [
-    sk(1, "Tây Sơn Phá Lũy", "Quần Thể / Debuff", 4, 1, "Gây 171% ST lên 2 địch ngẫu nhiên, 30% gây Xé Giáp Lệ Huyết.", ["Xé Giáp Lệ Huyết"]),
-    sk(2, "Nữ Tướng Hào Khí", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Bạch Hổ Xung Trận", "Đơn Thể / Buff", 4, 2, "Gây [255% + 20%*đồng minh] ST lên hàng sau, tạo Nghĩa Khí Đồng Tâm.", ["Nghĩa Khí Đồng Tâm"]),
-    sk(4, "Kiên Trung Bất Khuất", "Bị Động / Buff", 0, 0, "Tăng 5% ST; vào trận chia sẻ 20% Máu và 10% Công cho đồng minh.")
-  ]),
-
-  hero("duc_thanh_tran", "Đức Thánh Trần", "Đế", "UTR", 100, 6, "#ffb703", "🐉", 4520, 27200, 124, [
-    sk(1, "Hịch Tướng Sĩ Truyền", "Đơn Thể / Debuff", 2, 1, "Gây 181% ST lên hàng trước, đoạt 9% Thủ 2 hiệp, 20% gây Băng Phong Bất Động.", ["Băng Phong Bất Động"]),
-    sk(2, "Hưng Đạo Vương Uy", "Bị Động", 0, 0, "Công tăng 40%, Sinh Lực tăng 20%, Bạo tăng 15%."),
-    sk(3, "Bạch Đằng Trùng Trùng", "Khiên / Buff", 4, 2, "Cấp Hiệu Lệnh Khải Hoàn toàn đội, tạo Khiên [70% Công] cho 3 đồng minh máu thấp.", ["Hiệu Lệnh Khải Hoàn"]),
-    sk(4, "Vạn Kiếp Phản Công", "Bồi Đòn", 0, 0, "Đánh thường tăng 20% ST kèm 50% ST Chuẩn; đồng đội đánh chủ động có 40% bồi đòn.")
-  ]),
-  hero("quang_trung", "Quang Trung", "Đế", "UTR", 1, 6, "#fb8500", "🔥", 4480, 25800, 126, [
-    sk(1, "Thần Tốc Hành Quân", "Quần Thể / Hỏa Công", 4, 1, "Gây 100% ST lên toàn địch, 30% gây Hỏa Công Liên Hoàn 2 hiệp.", ["Hỏa Công Liên Hoàn"]),
-    sk(2, "Hoàng Đế Bách Thắng", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Tốc Độ tăng 10."),
-    sk(3, "Đống Đa Liệt Hỏa", "Đơn Thể / Bạo Kích", 4, 2, "Gây 364% ST lên 1 địch hàng trước, tăng 20% Bạo lên mục tiêu trên 60% máu."),
-    sk(4, "Càn Quét Đồn Thù", "Bị Động / Buff", 0, 0, "Tăng 10% ST Bạo; mục tiêu bị Hỏa Công Liên Hoàn tăng thành 20%.", ["Hỏa Công Liên Hoàn"])
-  ]),
-  hero("trung_vuong", "Trưng Vương", "Đế", "SSR+", 1, 5, "#e07a5f", "🥁", 4180, 25100, 118, [
-    sk(1, "Mê Linh Khởi Nghĩa", "Đơn Thể / Debuff", 2, 1, "Gây 182% ST lên địch Công cao nhất, cướp 20% Công, kèm 1 tầng Hàn Độc Nhập Thể.", ["Hàn Độc Nhập Thể"]),
-    sk(2, "Vương Uy Lạc Việt", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Trống Đồng Hiệu Triệu", "Quần Thể / Xuyên Thấu", 4, 2, "Gây 144% ST hàng trước, kèm Sương Lạnh Trấn Ảnh 2 hiệp, xuyên 20% Thủ.", ["Sương Lạnh Trấn Ảnh"]),
-    sk(4, "Hùng Khí Nữ Vương", "Bị Động / Debuff", 0, 0, "Đánh mục tiêu có debuff tăng 20% Bạo và tích Hiệu Lệnh Khải Hoàn.", ["Hiệu Lệnh Khải Hoàn"])
-  ]),
-  hero("le_thai_to", "Lê Thái Tổ", "Đế", "SSR+", 1, 5, "#d4a373", "⚔️", 4150, 25400, 117, [
-    sk(1, "Lam Sơn Khởi Nghĩa", "Đơn Thể / Debuff", 2, 1, "Gây 182% ST lên địch Công cao nhất, cướp 20% Công, kèm 1 tầng Hàn Độc Nhập Thể.", ["Hàn Độc Nhập Thể"]),
-    sk(2, "Bình Định Vương Uy", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Hội Thề Lũng Nhai", "Quần Thể / Xuyên Thấu", 4, 2, "Gây 144% ST hàng trước, kèm Sương Lạnh Trấn Ảnh 2 hiệp, xuyên 20% Thủ.", ["Sương Lạnh Trấn Ảnh"]),
-    sk(4, "Phá Xiềng Minh Ước", "Bị Động / Debuff", 0, 0, "Đánh mục tiêu có debuff tăng 20% Bạo và nhận Hiệu Lệnh Khải Hoàn.", ["Hiệu Lệnh Khải Hoàn"])
-  ]),
-  hero("an_duong_vuong", "An Dương Vương", "Đế", "SSR", 1, 5, "#52b788", "🐢", 3580, 27600, 116, [
-    sk(1, "Ân Trạch Âu Lạc", "Quần Thể / Trị Liệu", 2, 1, "Hồi [58% Công] máu toàn đội, tăng 10% Công 2 hiệp."),
-    sk(2, "Minh Quân Giữ Thành", "Bị Động", 0, 0, "Sinh Lực tăng 20%, Công tăng 10%, Né tăng 5%."),
-    sk(3, "Kim Quy Hộ Quốc", "Đơn Thể / Hồi Sinh", 4, 2, "Hồi sinh 1 đồng đội với [110% Công] máu hoặc hồi [185% Công] cho tướng máu thấp nhất."),
-    sk(4, "Nghĩa Khí Cửu Tuyền", "Bị Động / Trị Liệu", 0, 0, "Tăng 5% Trị Liệu; bị đánh tăng 1% Né tối đa 5 tầng.")
-  ]),
-  hero("ngo_quyen", "Tiền Ngô Vương", "Đế", "SSR", 1, 5, "#40916c", "🌊", 3620, 27400, 117, [
-    sk(1, "Cọc Ngầm Bạch Đằng", "Quần Thể / Trị Liệu", 2, 1, "Hồi [58% Công] máu toàn đội, tăng 10% Công 2 hiệp."),
-    sk(2, "Vương Khí Khai Quốc", "Bị Động", 0, 0, "Sinh Lực tăng 20%, Công tăng 10%, Né tăng 5%."),
-    sk(3, "Thủy Trận Phá Thù", "Đơn Thể / Hồi Sinh", 4, 2, "Hồi sinh 1 đồng đội hoặc hồi [185% Công] cho tướng máu thấp nhất."),
-    sk(4, "Nền Nghiệp Độc Lập", "Bị Động / Trị Liệu", 0, 0, "Tăng 5% Trị Liệu; bị đánh tăng 1% Né tối đa 5 tầng.")
-  ]),
-  hero("dinh_tien_hoang", "Đinh Tiên Hoàng", "Đế", "SSR", 1, 5, "#e9c46a", "🚩", 4060, 24900, 115, [
-    sk(1, "Cờ Lau Tập Trận", "Đơn Thể / Debuff", 2, 1, "Gây 182% ST lên địch Công cao nhất, cướp 20% Công, kèm Hàn Độc Nhập Thể.", ["Hàn Độc Nhập Thể"]),
-    sk(2, "Hoàng Uy Hoa Lư", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Nhất Thống Sơn Hà", "Quần Thể / Xuyên Thấu", 4, 2, "Gây 144% ST hàng trước, kèm Sương Lạnh Trấn Ảnh 2 hiệp.", ["Sương Lạnh Trấn Ảnh"]),
-    sk(4, "Đế Nghiệp Càn Khôn", "Bị Động / Debuff", 0, 0, "Đánh mục tiêu có debuff tăng 20% Bạo và tích Hiệu Lệnh Khải Hoàn.", ["Hiệu Lệnh Khải Hoàn"])
-  ]),
-
-  hero("nguyen_trai", "Nguyễn Trãi", "Mưu thần", "SSR+", 1, 5, "#00b4d8", "📜", 4090, 24200, 121, [
-    sk(1, "Bình Ngô Đại Cáo", "Quần Thể / Sát Thương", 2, 1, "Gây 150% ST lên địch Công cao nhất, 60% ST lên địch cùng hàng, giảm 15% Công."),
-    sk(2, "Ức Trai Tâm Đức", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Nhân Nghĩa Công Tâm", "Đơn Thể / Cấm Hồi", 4, 2, "Gây 261% ST lên địch máu thấp nhất, gây Đoạn Mạch Cấm Hồi.", ["Đoạn Mạch Cấm Hồi"]),
-    sk(4, "Thái Bình Khải Hoàn", "Bị Động / Buff", 0, 0, "Tăng 5% Bạo, 5% ST Bạo, xuyên 5% Thủ.")
-  ]),
-  hero("tran_thu_do", "Thái Sư Trần Thủ Độ", "Mưu thần", "SSR", 1, 4, "#0077b6", "⚖️", 3690, 26100, 118, [
-    sk(1, "Triều Cương Lập Pháp", "Quần Thể / Phản Hồi", 4, 1, "Gây 90% ST Phép toàn địch, 50% gây Hồn Cốt Phản Hồi.", ["Hồn Cốt Phản Hồi"]),
-    sk(2, "Thái Sư Trấn Quốc", "Bị Động", 0, 0, "Sinh Lực tăng 20%, Công tăng 10%, Tốc Độ tăng 5."),
-    sk(3, "Thiết Quyền Định Cục", "Quần Thể / Debuff", 4, 2, "Gây 105% ST Phép toàn địch, 60% gây Nhụt Nhuệ Tăng Thương.", ["Nhụt Nhuệ Tăng Thương"]),
-    sk(4, "Vững Nghiệp Lý Trần", "Bị Động / Trị Liệu", 0, 0, "Chuyển 20% ST đồng đội thành trị liệu cho 2 tướng máu thấp nhất.")
-  ]),
-  hero("ho_nguyen_trung", "Hồ Nguyên Trừng", "Mưu thần", "SSR", 1, 4, "#f94144", "💣", 4110, 23800, 120, [
-    sk(1, "Liệt Hỏa Pháo Trận", "Quần Thể / Hỏa Công", 4, 1, "Gây 100% ST toàn địch, 30% gây Hỏa Công Liên Hoàn.", ["Hỏa Công Liên Hoàn"]),
-    sk(2, "Cơ Trí Thần Công", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Tốc Độ tăng 10."),
-    sk(3, "Thần Cơ Xuyên Lũy", "Đơn Thể / Bạo Kích", 4, 2, "Gây 364% ST hàng trước, tăng 20% Bạo lên mục tiêu trên 60% máu."),
-    sk(4, "Tàn Hỏa Liệt Kích", "Bị Động / Buff", 0, 0, "Tăng 10% ST Bạo; mục tiêu bị Hỏa Công Liên Hoàn tăng thành 20%.")
-  ]),
-  hero("dao_duy_tu", "Đào Duy Từ", "Mưu thần", "SR", 1, 4, "#48cae4", "🧭", 3540, 25200, 115, [
-    sk(1, "Lũy Thầy Mưu Định", "Quần Thể / Phản Hồi", 4, 1, "Gây 90% ST Phép toàn địch, 50% gây Hồn Cốt Phản Hồi.", ["Hồn Cốt Phản Hồi"]),
-    sk(2, "Khai Mở Cơ Đồ", "Bị Động", 0, 0, "Sinh Lực tăng 20%, Công tăng 10%, Tốc Độ tăng 5."),
-    sk(3, "Hổ Trướng Bày Binh", "Quần Thể / Debuff", 4, 2, "Gây 105% ST Phép toàn địch, 60% gây Nhụt Nhuệ Tăng Thương.", ["Nhụt Nhuệ Tăng Thương"]),
-    sk(4, "Diệu Kế Trấn Nam", "Bị Động / Trị Liệu", 0, 0, "Chuyển 20% ST đồng đội thành trị liệu cho 2 tướng máu thấp nhất.")
-  ]),
-  hero("trinh_cuong", "Hy Tổ Nhân Vương", "Mưu thần", "SR", 1, 4, "#90be6d", "🏛️", 3450, 25900, 113, [
-    sk(1, "Chính Sự Canh Tân", "Quần Thể / Trị Liệu", 2, 1, "Hồi [58% Công] máu toàn đội, tăng 10% Công 2 hiệp."),
-    sk(2, "Vương Khí Trịnh Phủ", "Bị Động", 0, 0, "Sinh Lực tăng 20%, Công tăng 10%, Né tăng 5%."),
-    sk(3, "Pháp Độ Tề Minh", "Đơn Thể / Hồi Sinh", 4, 2, "Hồi sinh 1 đồng đội hoặc hồi [185% Công] cho tướng máu thấp nhất."),
-    sk(4, "An Dân Hưng Quốc", "Bị Động / Trị Liệu", 0, 0, "Tăng 5% Trị Liệu; bị đánh tăng 1% Né tối đa 5 tầng.")
-  ]),
-  hero("bui_thi_nhan", "Đô Đốc Bùi Thị Nhạn", "Mưu thần", "SR", 1, 4, "#f3722c", "⚔️", 3860, 23600, 117, [
-    sk(1, "Hiệu Lệnh Tiền Quân", "Quần Thể / Debuff", 4, 1, "Gây 171% ST lên 2 địch ngẫu nhiên, 30% gây Xé Giáp Lệ Huyết.", ["Xé Giáp Lệ Huyết"]),
-    sk(2, "Nữ Đô Đốc Uy Nghi", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Sấm Rền Phá Trận", "Đơn Thể / Buff", 4, 2, "Gây [255% + 20%*đồng minh] ST lên hàng sau, tạo Nghĩa Khí Đồng Tâm.", ["Nghĩa Khí Đồng Tâm"]),
-    sk(4, "Trung Tiết Sơn Hà", "Bị Động / Buff", 0, 0, "Tăng 5% ST; vào trận chia sẻ 20% Máu và 10% Công cho đồng minh.")
-  ]),
-  hero("tue_tinh", "Thánh Thuốc Nam Tuệ Tĩnh", "Mưu thần", "SSR", 1, 5, "#43aa8b", "🌿", 3680, 27100, 120, [
-    sk(1, "Nam Dược Trị Nhân", "Quần Thể / Trị Liệu", 2, 1, "Hồi [58% Công] máu toàn đội, tăng 10% Công 2 hiệp."),
-    sk(2, "Thánh Y Tế Thế", "Bị Động", 0, 0, "Sinh Lực tăng 20%, Công tăng 10%, Né tăng 5%."),
-    sk(3, "Hồi Sinh Linh Dược", "Đơn Thể / Hồi Sinh", 4, 2, "Hồi sinh 1 đồng đội hoặc hồi [185% Công] cho tướng máu thấp nhất."),
-    sk(4, "Bổ Khí Dưỡng Thần", "Bị Động / Trị Liệu", 0, 0, "Tăng 5% Trị Liệu; bị đánh tăng 1% Né tối đa 5 tầng.")
-  ]),
-
-  hero("trieu_thi_trinh", "Nhụy Kiều Tướng Quân", "Hào kiệt", "SSR", 1, 4, "#f8961e", "🐘", 3920, 24300, 116, [
-    sk(1, "Voi Trắng Xung Trận", "Quần Thể / Debuff", 4, 1, "Gây 171% ST lên 2 địch ngẫu nhiên, 30% gây Xé Giáp Lệ Huyết.", ["Xé Giáp Lệ Huyết"]),
-    sk(2, "Kinh Châu Hào Khí", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Sấm Vang Núi Nưa", "Đơn Thể / Buff", 4, 2, "Gây [255% + 20%*đồng minh] ST lên hàng sau, tạo Nghĩa Khí Đồng Tâm.", ["Nghĩa Khí Đồng Tâm"]),
-    sk(4, "Chí Lớn Vượt Biển", "Bị Động / Buff", 0, 0, "Tăng 5% ST; vào trận chia sẻ 20% Máu và 10% Công cho đồng minh.")
-  ]),
-  hero("cao_lo", "Cao Lỗ", "Hào kiệt", "SR", 1, 4, "#577590", "🏹", 3610, 24900, 115, [
-    sk(1, "Mưa Tên Cổ Loa", "Quần Thể / Phản Hồi", 4, 1, "Gây 90% ST Phép toàn địch, 50% gây Hồn Cốt Phản Hồi.", ["Hồn Cốt Phản Hồi"]),
-    sk(2, "Thần Nỏ Khí Phách", "Bị Động", 0, 0, "Sinh Lực tăng 20%, Công tăng 10%, Tốc Độ tăng 5."),
-    sk(3, "Vây Hãm Liệt Trận", "Quần Thể / Debuff", 4, 2, "Gây 105% ST Phép toàn địch, 60% gây Nhụt Nhuệ Tăng Thương.", ["Nhụt Nhuệ Tăng Thương"]),
-    sk(4, "Huyết Trận Tương Trợ", "Bị Động / Trị Liệu", 0, 0, "Chuyển 20% ST đồng đội thành trị liệu cho 2 tướng máu thấp nhất.")
-  ]),
-  hero("yet_kieu", "Yết Kiêu", "Hào kiệt", "SR", 1, 4, "#277da1", "🌊", 3760, 23900, 116, [
-    sk(1, "Thủy Chiến Đoạt Thành", "Đơn Thể / Xuyên Thấu", 2, 1, "Gây 181% ST hàng trước, xuyên 20% Thủ, tăng 15% Miễn ST 2 hiệp."),
-    sk(2, "Kình Ngư Phá Sóng", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Lặn Sâu Đục Thuyền", "Quần Thể / Hút Máu", 4, 2, "Gây tổng [285% Công] ST hàng trước; máu dưới 50% hồi [30% ST] máu."),
-    sk(4, "Bất Khuất Phản Đòn", "Bị Động / Phản Kích", 0, 0, "ST tăng 10%; bị đánh phản kích bằng Thủy Chiến Đoạt Thành.")
-  ]),
-  hero("da_tuong", "Dã Tượng", "Hào kiệt", "SR", 1, 4, "#8ac926", "🦏", 3720, 24500, 112, [
-    sk(1, "Chiến Tượng Xung Trận", "Quần Thể / Debuff", 4, 1, "Gây 171% ST lên 2 địch ngẫu nhiên, 30% gây Xé Giáp Lệ Huyết.", ["Xé Giáp Lệ Huyết"]),
-    sk(2, "Thiết Giáp Xông Pha", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Rống Lệnh Phá Vây", "Đơn Thể / Buff", 4, 2, "Gây [255% + 20%*đồng minh] ST lên hàng sau, tạo Nghĩa Khí Đồng Tâm.", ["Nghĩa Khí Đồng Tâm"]),
-    sk(4, "Vung Vòi Chấn Động", "Bị Động / Buff", 0, 0, "Tăng 5% ST; vào trận chia sẻ 20% Máu và 10% Công cho đồng minh.")
-  ]),
-  hero("hoai_van_hau", "Hoài Văn Hầu", "Hào kiệt", "SSR", 1, 5, "#ff595e", "🍊", 3990, 23700, 122, [
-    sk(1, "Bóp Nát Quả Cam", "Quần Thể / Sát Thương", 2, 1, "Gây 150% ST lên địch Công cao nhất, 60% ST lên địch cùng hàng."),
-    sk(2, "Thiếu Niên Nhuệ Khí", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Cờ Thêu Sáu Chữ", "Đơn Thể / Cấm Hồi", 4, 2, "Gây 261% ST lên địch máu thấp nhất, gây Đoạn Mạch Cấm Hồi.", ["Đoạn Mạch Cấm Hồi"]),
-    sk(4, "Xông Pha Trận Tiền", "Bị Động / Buff", 0, 0, "Tăng 5% Bạo, 5% ST Bạo, bỏ qua 5% Thủ.")
-  ]),
-  hero("phan_van_lan", "Phan Văn Lân", "Hào kiệt", "A", 1, 3, "#6a4c93", "🗡️", 3580, 22900, 114, [
-    sk(1, "Phá Trận Tiên Phong", "Quần Thể / Sát Thương", 2, 1, "Gây 150% ST lên địch Công cao nhất, 60% ST lên địch cùng hàng."),
-    sk(2, "Dũng Lực Trấn Biên", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Đột Kích Đoạt Khí", "Đơn Thể / Cấm Hồi", 4, 2, "Gây 261% ST lên địch máu thấp nhất, gây Đoạn Mạch Cấm Hồi.", ["Đoạn Mạch Cấm Hồi"]),
-    sk(4, "Nhuệ Khí Bất Diệt", "Bị Động / Buff", 0, 0, "Tăng 5% Bạo, 5% ST Bạo, bỏ qua 5% Thủ.")
-  ]),
-  hero("tran_quang_dieu", "Trần Quang Diệu", "Hào kiệt", "SSR", 1, 5, "#ffca3a", "🛡️", 3950, 24800, 115, [
-    sk(1, "Quy Nhơn Thủ Thành", "Đơn Thể / Xuyên Thấu", 2, 1, "Gây 181% ST hàng trước, xuyên 20% Thủ, tăng 15% Miễn ST 2 hiệp."),
-    sk(2, "Mãnh Tướng Tây Sơn", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Trảm Tướng Đoạt Kỳ", "Quần Thể / Hút Máu", 4, 2, "Gây tổng [285% Công] ST hàng trước; máu dưới 50% hồi [30% ST] máu."),
-    sk(4, "Cương Trực Bất Khuất", "Bị Động / Phản Kích", 0, 0, "ST tăng 10%; bị đánh phản kích bằng Quy Nhơn Thủ Thành.")
-  ]),
-
-  hero("khuc_thua_du", "Khúc Thừa Dụ", "Hộ quốc", "SR", 1, 4, "#2ec4b6", "🏮", 3490, 26200, 114, [
-    sk(1, "Tự Chủ Khai Nguyên", "Quần Thể / Trị Liệu", 2, 1, "Hồi [58% Công] máu toàn đội, tăng 10% Công 2 hiệp."),
-    sk(2, "Tiết Độ Hào Kiệt", "Bị Động", 0, 0, "Sinh Lực tăng 20%, Công tăng 10%, Né tăng 5%."),
-    sk(3, "Lập Nền Tự Trị", "Đơn Thể / Hồi Sinh", 4, 2, "Hồi sinh 1 đồng đội hoặc hồi [185% Công] cho tướng máu thấp nhất."),
-    sk(4, "Giữ Vững Cương Thổ", "Bị Động / Trị Liệu", 0, 0, "Tăng 5% Trị Liệu; bị đánh tăng 1% Né tối đa 5 tầng.")
-  ]),
-  hero("duong_dinh_nghe", "Dương Đình Nghệ", "Hộ quốc", "SR", 1, 4, "#e76f51", "⚔️", 3840, 24400, 115, [
-    sk(1, "Đoạt Lại Đại La", "Đơn Thể / Debuff", 2, 1, "Gây 182% ST lên địch Công cao nhất, cướp 20% Công, kèm Hàn Độc Nhập Thể.", ["Hàn Độc Nhập Thể"]),
-    sk(2, "Hào Khí Ái Châu", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Dẹp Yên Ngoại Xâm", "Quần Thể / Xuyên Thấu", 4, 2, "Gây 144% ST hàng trước, kèm Sương Lạnh Trấn Ảnh 2 hiệp.", ["Sương Lạnh Trấn Ảnh"]),
-    sk(4, "Khôi Phục Cơ Nghiệp", "Bị Động / Debuff", 0, 0, "Đánh mục tiêu có debuff tăng 20% Bạo và tích Hiệu Lệnh Khải Hoàn.", ["Hiệu Lệnh Khải Hoàn"])
-  ]),
-  hero("tran_binh_trong", "Bảo Nghĩa Vương", "Hộ quốc", "SSR+", 1, 5, "#d62828", "🩸", 4020, 26800, 120, [
-    sk(1, "Ngọn Giáo Giữ Tiết", "Đơn Thể / Xuyên Thấu", 2, 1, "Gây 181% ST hàng trước, xuyên 20% Thủ, gây Phá Thành Đoạt Khí.", ["Phá Thành Đoạt Khí"]),
-    sk(2, "Thà Làm Quỷ Nam", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Tốc Độ tăng 10."),
-    sk(3, "Quyết Tử Phá Vòng Vây", "Đơn Thể / Hộ Thân", 4, 2, "Gây 261% ST + 15% Máu tối đa mục tiêu, gây Đoạn Mạch Cấm Hồi và nhận Băng Giáp Hộ Thân.", ["Đoạn Mạch Cấm Hồi", "Băng Giáp Hộ Thân"]),
-    sk(4, "Lòng Son Dạ Sắt", "Bị Động / Phản Kích", 0, 0, "Tử vong lần đầu kích hoạt Tử Chiến Phản Kích (ST Chuẩn 100% Công lên kẻ tiêu diệt).", ["Tử Chiến Phản Kích"])
-  ]),
-  hero("trung_nhi", "Bình Khôi Công Chúa", "Hộ quốc", "SSR", 1, 4, "#ff758f", "🗡️", 3890, 24200, 117, [
-    sk(1, "Kề Vai Sát Cánh", "Quần Thể / Debuff", 4, 1, "Gây 171% ST lên 2 địch ngẫu nhiên, 30% gây Xé Giáp Lệ Huyết.", ["Xé Giáp Lệ Huyết"]),
-    sk(2, "Nữ Kiệt Lạc Hồng", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Xung Kích Phá Trận", "Đơn Thể / Buff", 4, 2, "Gây [255% + 20%*đồng minh] ST lên hàng sau, tạo Nghĩa Khí Đồng Tâm.", ["Nghĩa Khí Đồng Tâm"]),
-    sk(4, "Hùng Tâm Bất Diệt", "Bị Động / Buff", 0, 0, "Tăng 5% ST; vào trận chia sẻ 20% Máu và 10% Công cho đồng minh.")
-  ]),
-  hero("vo_tanh", "Võ Tánh", "Hộ quốc", "SR", 1, 4, "#6c757d", "🏰", 3780, 24900, 113, [
-    sk(1, "Thành Trì Kiên Thủ", "Đơn Thể / Xuyên Thấu", 2, 1, "Gây 181% ST hàng trước, xuyên 20% Thủ, tăng 15% Miễn ST 2 hiệp."),
-    sk(2, "Trung Nghĩa Cố Đô", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Bạo tăng 5%."),
-    sk(3, "Quyết Tâm Giữ Thành", "Quần Thể / Hút Máu", 4, 2, "Gây tổng [285% Công] ST hàng trước; máu dưới 50% hồi [30% ST] máu."),
-    sk(4, "Anh Dũng Vị Quốc", "Bị Động / Phản Kích", 0, 0, "ST tăng 10%; bị đánh phản kích bằng Thành Trì Kiên Thủ.")
-  ]),
-  hero("ngo_tung_chau", "Ngô Tùng Châu", "Hộ quốc", "A", 1, 3, "#8d99ae", "📜", 3560, 23500, 114, [
-    sk(1, "Trấn Giữ Nguy Nan", "Quần Thể / Hỏa Công", 4, 1, "Gây 100% ST toàn địch, 30% gây Hỏa Công Liên Hoàn.", ["Hỏa Công Liên Hoàn"]),
-    sk(2, "Khí Tiết Danh Thần", "Bị Động", 0, 0, "Công tăng 20%, Sinh Lực tăng 10%, Tốc Độ tăng 10."),
-    sk(3, "Đồng Tâm Cộng Thủ", "Đơn Thể / Bạo Kích", 4, 2, "Gây 364% ST hàng trước, tăng 20% Bạo lên mục tiêu trên 60% máu."),
-    sk(4, "Chí Sắt Không Lay", "Bị Động / Buff", 0, 0, "Tăng 10% ST Bạo; mục tiêu bị Hỏa Công Liên Hoàn tăng thành 20%.")
-  ]),
-  hero("vu_thi_thuc", "Bát Nàn Tướng Quân", "Hộ quốc", "SSR", 1, 5, "#9b5de5", "⚔️", 3960, 25100, 118, [
-    sk(1, "Bát Nàn Xung Trận", "Đơn Thể / Debuff", 2, 1, "Gây 181% ST hàng trước, đoạt 9% Thủ 2 hiệp, 20% gây Băng Phong Bất Động.", ["Băng Phong Bất Động"]),
-    sk(2, "Anh Thư Trấn Quốc", "Bị Động", 0, 0, "Công tăng 40%, Sinh Lực tăng 20%, Bạo tăng 15%."),
-    sk(3, "Lưỡi Gươm Phá Địch", "Khiên / Buff", 4, 2, "Cấp Hiệu Lệnh Khải Hoàn toàn đội, tạo Khiên [70% Công] cho 3 đồng minh máu thấp.", ["Hiệu Lệnh Khải Hoàn"]),
-    sk(4, "Bất Khuất Sơn Hà", "Bồi Đòn", 0, 0, "Đánh thường tăng 20% ST kèm 50% ST Chuẩn; đồng đội đánh chủ động có 40% bồi đòn.")
-  ])
+  hero("tan_vien", "Tản Viên Sơn Thánh", "Thánh", "UTR", 100, 6, "#e63946", "⛰️", 4200, 26500, 118, [sk(1,"Sơn Hà Chấn Động","Quần Thể",2,1,"Gây 150% ST lên địch Công cao nhất, 60% cùng hàng."),sk(2,"Non Cao Linh Khí","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Thần Sơn Dời Núi","Đơn Thể",4,2,"Gây 261% ST lên địch máu thấp, giảm 30% Trị Liệu.",["Đoạn Mạch Cấm Hồi"]),sk(4,"Bất Tử Tản Viên","Bị Động",0,0,"Bạo +5%, ST Bạo +5%, xuyên 5% Thủ.")]),
+  hero("phu_dong", "Phù Đổng Thiên Vương", "Thánh", "UTR", 100, 6, "#f77f00", "🐎", 4450, 25200, 125, [sk(1,"Ngựa Sắt Phun Lửa","Quần Thể",4,1,"Gây 100% ST toàn địch, 30% Hỏa Công Liên Hoàn.",["Hỏa Công Liên Hoàn"]),sk(2,"Thánh Khí Trời Ban","Bị Động",0,0,"Công +20%, Máu +10%, Tốc +10."),sk(3,"Bụi Tre Quét Giặc","Đơn Thể",4,2,"Gây 364% ST hàng trước, +20% Bạo mục tiêu >60% máu."),sk(4,"Bay Lên Trời Cao","Bị Động",0,0,"ST Bạo +10%, mục tiêu có Hỏa Công +20%.",["Hỏa Công Liên Hoàn"])]),
+  hero("chu_dong_tu", "Chử Đạo Tổ", "Thánh", "SSR+", 100, 6, "#2a9d8f", "🎋", 3650, 28400, 121, [sk(1,"Tiên Đạo Giao Hòa","Trị Liệu",2,1,"Hồi [58% Công] máu toàn đội, Công +10%."),sk(2,"Đầm Dạ Trạch Linh","Bị Động",0,0,"Máu +20%, Công +10%, Né +5%."),sk(3,"Gậy Thần Hóa Phép","Hồi Sinh",4,2,"Hồi sinh 1 đồng đội [110% Công] hoặc hồi [185% Công]."),sk(4,"Đắc Đạo Thành Tiên","Bị Động",0,0,"Trị Liệu +5%, bị đánh tăng 1% Né (tối đa 5 tầng).")]),
+  hero("lieu_hanh", "Mẫu Liễu Hạnh", "Thánh", "SSR+", 100, 6, "#b5179e", "🪷", 3780, 27900, 122, [sk(1,"Vân Hương Giáng Thế","Quần Thể",4,1,"Gây 90% ST Phép toàn địch, 50% Hồn Cốt Phản Hồi.",["Hồn Cốt Phản Hồi"]),sk(2,"Thánh Mẫu Nghi Dung","Bị Động",0,0,"Máu +20%, Công +10%, Tốc +5."),sk(3,"Chín Tầng Mây Trắng","Quần Thể",4,2,"Gây 105% ST Phép toàn địch, 60% Nhụt Nhuệ Tăng Thương.",["Nhụt Nhuệ Tăng Thương"]),sk(4,"Bất Diệt Mẫu Nghi","Bị Động",0,0,"Đồng đội đánh chuyển 20% ST thành trị liệu 2 tướng.")]),
+  hero("ly_thuong_kiet", "Lý Thường Kiệt", "Danh tướng", "SSR+", 100, 5, "#4361ee", "🗡️", 4120, 24800, 116, [sk(1,"Phá Tống Bình Ung","Đơn Thể",2,1,"Gây 181% ST hàng trước, xuyên 20% Thủ, Miễn ST +15%."),sk(2,"Nam Quốc Sơn Hà","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Như Nguyệt Trấn Biên","Quần Thể",4,2,"Gây 285% ST hàng trước; máu <50% hút 30% ST."),sk(4,"Kiệt Tiết Đại Tướng","Bị Động",0,0,"ST +10%, bị đánh phản kích 50% ST.")]),
+  hero("tran_quang_khai", "Trần Quang Khải", "Danh tướng", "SSR+", 1, 5, "#3a86ff", "🛡️", 4080, 25500, 115, [sk(1,"Nộ Triều Xuyên Giáp","Đơn Thể",2,1,"Gây 181% ST hàng trước, cướp 9% Thủ, 20% Băng Phong.",["Băng Phong Bất Động"]),sk(2,"Nhuệ Khí Tướng Phủ","Bị Động",0,0,"Công +40%, Máu +20%, Bạo +15%."),sk(3,"Hào Khí Đông A","Khiên",4,2,"Cấp Hiệu Lệnh Khải Hoàn & Khiên [70% Công].",["Hiệu Lệnh Khải Hoàn"]),sk(4,"Bạch Đằng Liệt Sóng","Bồi Đòn",0,0,"Đánh thường +20% ST kèm 50% ST Chuẩn.")]),
+  hero("pham_ngu_lao", "Phạm Ngũ Lão", "Danh tướng", "SSR", 1, 5, "#4895ef", "🔱", 3980, 24600, 114, [sk(1,"Đan Mạch Thương Trận","Đơn Thể",2,1,"Gây 181% ST hàng trước, xuyên 20% Thủ."),sk(2,"Binh Thư Tựa Gối","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Thiết Kỵ Phá Vây","Quần Thể",4,2,"Gây 285% ST hàng trước; máu <50% hút 30% ST."),sk(4,"Trung Dũng Vô Song","Bị Động",0,0,"ST +10%, phản kích khi bị đánh.")]),
+  hero("bui_thi_xuan", "Bùi Thị Xuân", "Danh tướng", "SSR", 1, 5, "#f72585", "🏹", 4050, 24100, 119, [sk(1,"Tây Sơn Phá Lũy","Quần Thể",4,1,"Gây 171% ST lên 2 địch, 30% Xé Giáp Lệ Huyết.",["Xé Giáp Lệ Huyết"]),sk(2,"Nữ Tướng Hào Khí","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Bạch Hổ Xung Trận","Đơn Thể",4,2,"Gây ST hàng sau, cấp Nghĩa Khí Đồng Tâm.",["Nghĩa Khí Đồng Tâm"]),sk(4,"Kiên Trung Bất Khuất","Bị Động",0,0,"ST +5%, chia sẻ Máu & Công đồng đội.")]),
+  hero("duc_thanh_tran", "Đức Thánh Trần", "Đế", "UTR", 100, 6, "#ffb703", "🐉", 4520, 27200, 124, [sk(1,"Hịch Tướng Sĩ Truyền","Đơn Thể",2,1,"Gây 181% ST hàng trước, đoạt 9% Thủ, 20% Băng Phong.",["Băng Phong Bất Động"]),sk(2,"Hưng Đạo Vương Uy","Bị Động",0,0,"Công +40%, Máu +20%, Bạo +15%."),sk(3,"Bạch Đằng Trùng Trùng","Khiên",4,2,"Cấp Hiệu Lệnh Khải Hoàn toàn đội & Khiên [70% Công].",["Hiệu Lệnh Khải Hoàn"]),sk(4,"Vạn Kiếp Phản Công","Bồi Đòn",0,0,"Đánh thường +20% ST kèm 50% ST Chuẩn; đồng đội 40% bồi đòn.")]),
+  hero("quang_trung", "Quang Trung", "Đế", "UTR", 1, 6, "#fb8500", "🔥", 4480, 25800, 126, [sk(1,"Thần Tốc Hành Quân","Quần Thể",4,1,"Gây 100% ST toàn địch, 30% Hỏa Công Liên Hoàn.",["Hỏa Công Liên Hoàn"]),sk(2,"Hoàng Đế Bách Thắng","Bị Động",0,0,"Công +20%, Máu +10%, Tốc +10."),sk(3,"Đống Đa Liệt Hỏa","Đơn Thể",4,2,"Gây 364% ST hàng trước, +20% Bạo mục tiêu >60% máu."),sk(4,"Càn Quét Đồn Thù","Bị Động",0,0,"ST Bạo +10%, Hỏa Công tăng thêm.",["Hỏa Công Liên Hoàn"])]),
+  hero("trung_vuong", "Trưng Vương", "Đế", "SSR+", 1, 5, "#e07a5f", "🥁", 4180, 25100, 118, [sk(1,"Mê Linh Khởi Nghĩa","Đơn Thể",2,1,"Gây 182% ST địch Công cao nhất, kèm Hàn Độc.",["Hàn Độc Nhập Thể"]),sk(2,"Vương Uy Lạc Việt","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Trống Đồng Hiệu Triệu","Quần Thể",4,2,"Gây 144% ST hàng trước, kèm Sương Lạnh.",["Sương Lạnh Trấn Ảnh"]),sk(4,"Hùng Khí Nữ Vương","Bị Động",0,0,"Đánh mục tiêu có debuff +20% Bạo.",["Hiệu Lệnh Khải Hoàn"])]),
+  hero("le_thai_to", "Lê Thái Tổ", "Đế", "SSR+", 1, 5, "#d4a373", "⚔️", 4150, 25400, 117, [sk(1,"Lam Sơn Khởi Nghĩa","Đơn Thể",2,1,"Gây 182% ST địch Công cao nhất, kèm Hàn Độc.",["Hàn Độc Nhập Thể"]),sk(2,"Bình Định Vương Uy","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Hội Thề Lũng Nhai","Quần Thể",4,2,"Gây 144% ST hàng trước, kèm Sương Lạnh.",["Sương Lạnh Trấn Ảnh"]),sk(4,"Phá Xiềng Minh Ước","Bị Động",0,0,"Đánh mục tiêu có debuff +20% Bạo.",["Hiệu Lệnh Khải Hoàn"])]),
+  hero("an_duong_vuong", "An Dương Vương", "Đế", "SSR", 1, 5, "#52b788", "🐢", 3580, 27600, 116, [sk(1,"Ân Trạch Âu Lạc","Trị Liệu",2,1,"Hồi [58% Công] máu toàn đội, Công +10%."),sk(2,"Minh Quân Giữ Thành","Bị Động",0,0,"Máu +20%, Công +10%, Né +5%."),sk(3,"Kim Quy Hộ Quốc","Hồi Sinh",4,2,"Hồi sinh đồng đội hoặc hồi [185% Công]."),sk(4,"Nghĩa Khí Cửu Tuyền","Bị Động",0,0,"Trị Liệu +5%, Né +1%/tầng.")]),
+  hero("ngo_quyen", "Tiền Ngô Vương", "Đế", "SSR", 1, 5, "#40916c", "🌊", 3620, 27400, 117, [sk(1,"Cọc Ngầm Bạch Đằng","Trị Liệu",2,1,"Hồi [58% Công] máu toàn đội, Công +10%."),sk(2,"Vương Khí Khai Quốc","Bị Động",0,0,"Máu +20%, Công +10%, Né +5%."),sk(3,"Thủy Trận Phá Thù","Hồi Sinh",4,2,"Hồi sinh đồng đội hoặc hồi [185% Công]."),sk(4,"Nền Nghiệp Độc Lập","Bị Động",0,0,"Trị Liệu +5%, Né +1%/tầng.")]),
+  hero("dinh_tien_hoang", "Đinh Tiên Hoàng", "Đế", "SSR", 1, 5, "#e9c46a", "🚩", 4060, 24900, 115, [sk(1,"Cờ Lau Tập Trận","Đơn Thể",2,1,"Gây 182% ST địch Công cao nhất, kèm Hàn Độc.",["Hàn Độc Nhập Thể"]),sk(2,"Hoàng Uy Hoa Lư","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Nhất Thống Sơn Hà","Quần Thể",4,2,"Gây 144% ST hàng trước, kèm Sương Lạnh.",["Sương Lạnh Trấn Ảnh"]),sk(4,"Đế Nghiệp Càn Khôn","Bị Động",0,0,"Đánh mục tiêu có debuff +20% Bạo.",["Hiệu Lệnh Khải Hoàn"])]),
+  hero("nguyen_trai", "Nguyễn Trãi", "Mưu thần", "SSR+", 1, 5, "#00b4d8", "📜", 4090, 24200, 121, [sk(1,"Bình Ngô Đại Cáo","Quần Thể",2,1,"Gây 150% ST địch Công cao nhất, 60% cùng hàng."),sk(2,"Ức Trai Tâm Đức","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Nhân Nghĩa Công Tâm","Đơn Thể",4,2,"Gây 261% ST địch máu thấp, cấm hồi.",["Đoạn Mạch Cấm Hồi"]),sk(4,"Thái Bình Khải Hoàn","Bị Động",0,0,"Bạo +5%, ST Bạo +5%, xuyên 5% Thủ.")]),
+  hero("tran_thu_do", "Thái Sư Trần Thủ Độ", "Mưu thần", "SSR", 1, 4, "#0077b6", "⚖️", 3690, 26100, 118, [sk(1,"Triều Cương Lập Pháp","Quần Thể",4,1,"Gây 90% ST Phép toàn địch, 50% Hồn Cốt.",["Hồn Cốt Phản Hồi"]),sk(2,"Thái Sư Trấn Quốc","Bị Động",0,0,"Máu +20%, Công +10%, Tốc +5."),sk(3,"Thiết Quyền Định Cục","Quần Thể",4,2,"Gây 105% ST Phép toàn địch, 60% Nhụt Nhuệ.",["Nhụt Nhuệ Tăng Thương"]),sk(4,"Vững Nghiệp Lý Trần","Bị Động",0,0,"Chuyển 20% ST đồng đội thành trị liệu.")]),
+  hero("ho_nguyen_trung", "Hồ Nguyên Trừng", "Mưu thần", "SSR", 1, 4, "#f94144", "💣", 4110, 23800, 120, [sk(1,"Liệt Hỏa Pháo Trận","Quần Thể",4,1,"Gây 100% ST toàn địch, 30% Hỏa Công.",["Hỏa Công Liên Hoàn"]),sk(2,"Cơ Trí Thần Công","Bị Động",0,0,"Công +20%, Máu +10%, Tốc +10."),sk(3,"Thần Cơ Xuyên Lũy","Đơn Thể",4,2,"Gây 364% ST hàng trước."),sk(4,"Tàn Hỏa Liệt Kích","Bị Động",0,0,"ST Bạo +10%.",["Hỏa Công Liên Hoàn"])]),
+  hero("dao_duy_tu", "Đào Duy Từ", "Mưu thần", "SR", 1, 4, "#48cae4", "🧭", 3540, 25200, 115, [sk(1,"Lũy Thầy Mưu Định","Quần Thể",4,1,"Gây 90% ST Phép toàn địch, 50% Hồn Cốt.",["Hồn Cốt Phản Hồi"]),sk(2,"Khai Mở Cơ Đồ","Bị Động",0,0,"Máu +20%, Công +10%, Tốc +5."),sk(3,"Hổ Trướng Bày Binh","Quần Thể",4,2,"Gây 105% ST Phép toàn địch, 60% Nhụt Nhuệ.",["Nhụt Nhuệ Tăng Thương"]),sk(4,"Diệu Kế Trấn Nam","Bị Động",0,0,"Chuyển 20% ST đồng đội thành trị liệu.")]),
+  hero("trinh_cuong", "Hy Tổ Nhân Vương", "Mưu thần", "SR", 1, 4, "#90be6d", "🏛️", 3450, 25900, 113, [sk(1,"Chính Sự Canh Tân","Trị Liệu",2,1,"Hồi [58% Công] máu toàn đội, Công +10%."),sk(2,"Vương Khí Trịnh Phủ","Bị Động",0,0,"Máu +20%, Công +10%, Né +5%."),sk(3,"Pháp Độ Tề Minh","Hồi Sinh",4,2,"Hồi sinh đồng đội hoặc hồi [185% Công]."),sk(4,"An Dân Hưng Quốc","Bị Động",0,0,"Trị Liệu +5%, Né +1%/tầng.")]),
+  hero("bui_thi_nhan", "Đô Đốc Bùi Thị Nhạn", "Mưu thần", "SR", 1, 4, "#f3722c", "⚔️", 3860, 23600, 117, [sk(1,"Hiệu Lệnh Tiền Quân","Quần Thể",4,1,"Gây 171% ST 2 địch, 30% Xé Giáp.",["Xé Giáp Lệ Huyết"]),sk(2,"Nữ Đô Đốc Uy Nghi","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Sấm Rền Phá Trận","Đơn Thể",4,2,"Gây ST hàng sau, cấp Nghĩa Khí.",["Nghĩa Khí Đồng Tâm"]),sk(4,"Trung Tiết Sơn Hà","Bị Động",0,0,"ST +5%, chia sẻ Máu & Công.")]),
+  hero("tue_tinh", "Thánh Thuốc Nam Tuệ Tĩnh", "Mưu thần", "SSR", 1, 5, "#43aa8b", "🌿", 3680, 27100, 120, [sk(1,"Nam Dược Trị Nhân","Trị Liệu",2,1,"Hồi [58% Công] máu toàn đội, Công +10%."),sk(2,"Thánh Y Tế Thế","Bị Động",0,0,"Máu +20%, Công +10%, Né +5%."),sk(3,"Hồi Sinh Linh Dược","Hồi Sinh",4,2,"Hồi sinh đồng đội hoặc hồi [185% Công]."),sk(4,"Bổ Khí Dưỡng Thần","Bị Động",0,0,"Trị Liệu +5%, Né +1%/tầng.")]),
+  hero("trieu_thi_trinh", "Nhụy Kiều Tướng Quân", "Hào kiệt", "SSR", 1, 4, "#f8961e", "🐘", 3920, 24300, 116, [sk(1,"Voi Trắng Xung Trận","Quần Thể",4,1,"Gây 171% ST 2 địch, 30% Xé Giáp.",["Xé Giáp Lệ Huyết"]),sk(2,"Kinh Châu Hào Khí","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Sấm Vang Núi Nưa","Đơn Thể",4,2,"Gây ST hàng sau, cấp Nghĩa Khí.",["Nghĩa Khí Đồng Tâm"]),sk(4,"Chí Lớn Vượt Biển","Bị Động",0,0,"ST +5%, chia sẻ Máu & Công.")]),
+  hero("cao_lo", "Cao Lỗ", "Hào kiệt", "SR", 1, 4, "#577590", "🏹", 3610, 24900, 115, [sk(1,"Mưa Tên Cổ Loa","Quần Thể",4,1,"Gây 90% ST Phép toàn địch, 50% Hồn Cốt.",["Hồn Cốt Phản Hồi"]),sk(2,"Thần Nỏ Khí Phách","Bị Động",0,0,"Máu +20%, Công +10%, Tốc +5."),sk(3,"Vây Hãm Liệt Trận","Quần Thể",4,2,"Gây 105% ST Phép toàn địch, 60% Nhụt Nhuệ.",["Nhụt Nhuệ Tăng Thương"]),sk(4,"Huyết Trận Tương Trợ","Bị Động",0,0,"Chuyển 20% ST đồng đội thành trị liệu.")]),
+  hero("yet_kieu", "Yết Kiêu", "Hào kiệt", "SR", 1, 4, "#277da1", "🌊", 3760, 23900, 116, [sk(1,"Thủy Chiến Đoạt Thành","Đơn Thể",2,1,"Gây 181% ST hàng trước, xuyên 20% Thủ."),sk(2,"Kình Ngư Phá Sóng","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Lặn Sâu Đục Thuyền","Quần Thể",4,2,"Gây 285% ST hàng trước; máu <50% hút 30% ST."),sk(4,"Bất Khuất Phản Đòn","Bị Động",0,0,"ST +10%, phản kích khi bị đánh.")]),
+  hero("da_tuong", "Dã Tượng", "Hào kiệt", "SR", 1, 4, "#8ac926", "🦏", 3720, 24500, 112, [sk(1,"Chiến Tượng Xung Trận","Quần Thể",4,1,"Gây 171% ST 2 địch, 30% Xé Giáp.",["Xé Giáp Lệ Huyết"]),sk(2,"Thiết Giáp Xông Pha","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Rống Lệnh Phá Vây","Đơn Thể",4,2,"Gây ST hàng sau, cấp Nghĩa Khí.",["Nghĩa Khí Đồng Tâm"]),sk(4,"Vung Vòi Chấn Động","Bị Động",0,0,"ST +5%, chia sẻ Máu & Công.")]),
+  hero("hoai_van_hau", "Hoài Văn Hầu", "Hào kiệt", "SSR", 1, 5, "#ff595e", "🍊", 3990, 23700, 122, [sk(1,"Bóp Nát Quả Cam","Quần Thể",2,1,"Gây 150% ST địch Công cao nhất, 60% cùng hàng."),sk(2,"Thiếu Niên Nhuệ Khí","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Cờ Thêu Sáu Chữ","Đơn Thể",4,2,"Gây 261% ST địch máu thấp, cấm hồi.",["Đoạn Mạch Cấm Hồi"]),sk(4,"Xông Pha Trận Tiền","Bị Động",0,0,"Bạo +5%, ST Bạo +5%, xuyên 5% Thủ.")]),
+  hero("phan_van_lan", "Phan Văn Lân", "Hào kiệt", "A", 1, 3, "#6a4c93", "🗡️", 3580, 22900, 114, [sk(1,"Phá Trận Tiên Phong","Quần Thể",2,1,"Gây 150% ST địch Công cao nhất, 60% cùng hàng."),sk(2,"Dũng Lực Trấn Biên","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Đột Kích Đoạt Khí","Đơn Thể",4,2,"Gây 261% ST địch máu thấp, cấm hồi.",["Đoạn Mạch Cấm Hồi"]),sk(4,"Nhuệ Khí Bất Diệt","Bị Động",0,0,"Bạo +5%, ST Bạo +5%, xuyên 5% Thủ.")]),
+  hero("tran_quang_dieu", "Trần Quang Diệu", "Hào kiệt", "SSR", 1, 5, "#ffca3a", "🛡️", 3950, 24800, 115, [sk(1,"Quy Nhơn Thủ Thành","Đơn Thể",2,1,"Gây 181% ST hàng trước, xuyên 20% Thủ."),sk(2,"Mãnh Tướng Tây Sơn","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Trảm Tướng Đoạt Kỳ","Quần Thể",4,2,"Gây 285% ST hàng trước; máu <50% hút 30% ST."),sk(4,"Cương Trực Bất Khuất","Bị Động",0,0,"ST +10%, phản kích khi bị đánh.")]),
+  hero("khuc_thua_du", "Khúc Thừa Dụ", "Hộ quốc", "SR", 1, 4, "#2ec4b6", "🏮", 3490, 26200, 114, [sk(1,"Tự Chủ Khai Nguyên","Trị Liệu",2,1,"Hồi [58% Công] máu toàn đội, Công +10%."),sk(2,"Tiết Độ Hào Kiệt","Bị Động",0,0,"Máu +20%, Công +10%, Né +5%."),sk(3,"Lập Nền Tự Trị","Hồi Sinh",4,2,"Hồi sinh đồng đội hoặc hồi [185% Công]."),sk(4,"Giữ Vững Cương Thổ","Bị Động",0,0,"Trị Liệu +5%, Né +1%/tầng.")]),
+  hero("duong_dinh_nghe", "Dương Đình Nghệ", "Hộ quốc", "SR", 1, 4, "#e76f51", "⚔️", 3840, 24400, 115, [sk(1,"Đoạt Lại Đại La","Đơn Thể",2,1,"Gây 182% ST địch Công cao nhất, kèm Hàn Độc.",["Hàn Độc Nhập Thể"]),sk(2,"Hào Khí Ái Châu","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Dẹp Yên Ngoại Xâm","Quần Thể",4,2,"Gây 144% ST hàng trước, kèm Sương Lạnh.",["Sương Lạnh Trấn Ảnh"]),sk(4,"Khôi Phục Cơ Nghiệp","Bị Động",0,0,"Đánh mục tiêu có debuff +20% Bạo.",["Hiệu Lệnh Khải Hoàn"])]),
+  hero("tran_binh_trong", "Bảo Nghĩa Vương", "Hộ quốc", "SSR+", 1, 5, "#d62828", "🩸", 4020, 26800, 120, [sk(1,"Ngọn Giáo Giữ Tiết","Đơn Thể",2,1,"Gây 181% ST hàng trước, Phá Thành.",["Phá Thành Đoạt Khí"]),sk(2,"Thà Làm Quỷ Nam","Bị Động",0,0,"Công +20%, Máu +10%, Tốc +10."),sk(3,"Quyết Tử Phá Vòng Vây","Đơn Thể",4,2,"Gây 261% ST + Cấm Hồi + Băng Giáp.",["Đoạn Mạch Cấm Hồi","Băng Giáp Hộ Thân"]),sk(4,"Lòng Son Dạ Sắt","Bị Động",0,0,"Tử vong lần đầu phản kích ST Chuẩn 100% Công.",["Tử Chiến Phản Kích"])]),
+  hero("trung_nhi", "Bình Khôi Công Chúa", "Hộ quốc", "SSR", 1, 4, "#ff758f", "🗡️", 3890, 24200, 117, [sk(1,"Kề Vai Sát Cánh","Quần Thể",4,1,"Gây 171% ST 2 địch, 30% Xé Giáp.",["Xé Giáp Lệ Huyết"]),sk(2,"Nữ Kiệt Lạc Hồng","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Xung Kích Phá Trận","Đơn Thể",4,2,"Gây ST hàng sau, cấp Nghĩa Khí.",["Nghĩa Khí Đồng Tâm"]),sk(4,"Hùng Tâm Bất Diệt","Bị Động",0,0,"ST +5%, chia sẻ Máu & Công.")]),
+  hero("vo_tanh", "Võ Tánh", "Hộ quốc", "SR", 1, 4, "#6c757d", "🏰", 3780, 24900, 113, [sk(1,"Thành Trì Kiên Thủ","Đơn Thể",2,1,"Gây 181% ST hàng trước, xuyên 20% Thủ."),sk(2,"Trung Nghĩa Cố Đô","Bị Động",0,0,"Công +20%, Máu +10%, Bạo +5%."),sk(3,"Quyết Tâm Giữ Thành","Quần Thể",4,2,"Gây 285% ST hàng trước; máu <50% hút 30% ST."),sk(4,"Anh Dũng Vị Quốc","Bị Động",0,0,"ST +10%, phản kích khi bị đánh.")]),
+  hero("ngo_tung_chau", "Ngô Tùng Châu", "Hộ quốc", "A", 1, 3, "#8d99ae", "📜", 3560, 23500, 114, [sk(1,"Trấn Giữ Nguy Nan","Quần Thể",4,1,"Gây 100% ST toàn địch, 30% Hỏa Công.",["Hỏa Công Liên Hoàn"]),sk(2,"Khí Tiết Danh Thần","Bị Động",0,0,"Công +20%, Máu +10%, Tốc +10."),sk(3,"Đồng Tâm Cộng Thủ","Đơn Thể",4,2,"Gây 364% ST hàng trước."),sk(4,"Chí Sắt Không Lay","Bị Động",0,0,"ST Bạo +10%.",["Hỏa Công Liên Hoàn"])]),
+  hero("vu_thi_thuc", "Bát Nàn Tướng Quân", "Hộ quốc", "SSR", 1, 5, "#9b5de5", "⚔️", 3960, 25100, 118, [sk(1,"Bát Nàn Xung Trận","Đơn Thể",2,1,"Gây 181% ST hàng trước, cướp 9% Thủ.",["Băng Phong Bất Động"]),sk(2,"Anh Thư Trấn Quốc","Bị Động",0,0,"Công +40%, Máu +20%, Bạo +15%."),sk(3,"Lưỡi Gươm Phá Địch","Khiên",4,2,"Cấp Hiệu Lệnh Khải Hoàn & Khiên.",["Hiệu Lệnh Khải Hoàn"]),sk(4,"Bất Khuất Sơn Hà","Bồi Đòn",0,0,"Đánh thường +20% ST kèm 50% ST Chuẩn.")])
 ];
 
-/* ================== TRẠNG THÁI GAME ================== */
 const STATE = {
   coinV: 9790.9,
   ingotV: 1.3,
@@ -1520,105 +1210,46 @@ const STATE = {
   cp: 196578,
   stage: 6,
   questStep: 0,
-  deployedIds: ["tan_vien", "phu_dong", "duc_thanh_tran", "ly_thuong_kiet", "chu_dong_tu", "lieu_hanh"],
+  deployedIds: ["duc_thanh_tran", "phu_dong", "tan_vien", "ly_thuong_kiet", "chu_dong_tu", "lieu_hanh"],
   heroFilter: "Toàn",
   heroSubTab: "roster",
   codexClaimed: {},
   beastIndex: 0,
   bagItems: [
-    { id: "b1", name: "Thanh Long Đao Lệnh", icon: "🗡️", qty: 4, cat: "treasure", rare: "gold", desc: "Lệnh bài tăng 15% Công cho tướng Tiên Phong." },
-    { id: "b2", name: "Bánh Ú Đoan Ngọ", icon: "🍙", qty: 4, cat: "all", rare: "gold", desc: "Vật phẩm sự kiện đổi mảnh anh hùng." },
-    { id: "b3", name: "Lệnh Chiêu Mộ Cao", icon: "🧧", qty: 117, cat: "all", rare: "purple", desc: "Dùng tại Chiêu Mộ Võ Tướng để triệu hồi anh hùng sử Việt." },
-    { id: "b4", name: "Ngọc Bội Hộ Quốc", icon: "📿", qty: 43, cat: "treasure", rare: "gold", desc: "Tăng Sinh Lực và Kháng Bạo cho toàn đội." },
-    { id: "b5", name: "Linh Thạch Sơn Hà", icon: "💚", qty: 1300, cat: "destiny", rare: "gold", desc: "Nguyên liệu đột phá bậc anh hùng." },
-    { id: "b6", name: "Thỏi Vàng Đại Việt", icon: "🪙", qty: 5, cat: "all", rare: "gold", desc: "Mở nhận ngay 500 Vạn Đồng." },
-    { id: "b7", name: "Hồn Ngọc Thánh Tướng", icon: "🔮", qty: 11000, cat: "shard", rare: "purple", desc: "Dùng đổi mảnh Tản Viên, Thánh Gióng, Đức Thánh Trần." },
-    { id: "b8", name: "Thiệp Nghĩa Khí", icon: "📜", qty: 5, cat: "all", rare: "purple", desc: "Tăng hảo cảm với anh hùng trong Đồ Giám." },
-    { id: "b9", name: "Tinh Thiết", icon: "🪨", qty: 1500, cat: "soldier", rare: "gold", desc: "Nguyên liệu rèn Trang bị Quân Chủ." },
-    { id: "b10", name: "Huyền Băng Thiết", icon: "❄️", qty: 347, cat: "soldier", rare: "gold", desc: "Cường hóa Thần Binh bậc cao." },
-    { id: "b11", name: "Đồng Hồ Tăng Tốc", icon: "⏳", qty: 10, cat: "all", rare: "gold", desc: "Nhận ngay 2 giờ tài nguyên treo máy Chinh Chiến." },
-    { id: "b12", name: "Trượng Liên Hoa", icon: "🪷", qty: 1600, cat: "treasure", rare: "gold", desc: "Tăng 20% hiệu quả Trị Liệu cho Chử Đạo Tổ & Tuệ Tĩnh." },
-    { id: "b13", name: "Ấn Tín Binh Phù", icon: "🎖️", qty: 72, cat: "destiny", rare: "purple", desc: "Mở khóa Thiên Mệnh anh hùng." },
-    { id: "b14", name: "Huyết Ngọc Hộ Tâm", icon: "❤️‍🔥", qty: 300, cat: "treasure", rare: "purple", desc: "Tăng sát thương chí mạng." },
-    { id: "b15", name: "Mặt Nạ Chiến Thần", icon: "👹", qty: 15, cat: "soldier", rare: "gold", desc: "Mảnh ghép Thần Binh." },
-    { id: "b16", name: "Tử Tinh Thạch", icon: "💎", qty: 9999, cat: "destiny", rare: "purple", desc: "Đá cường hóa trang bị cấp cao." },
-    { id: "b17", name: "Tử Tinh Thạch (Khóa)", icon: "🔮", qty: 2501, cat: "destiny", rare: "purple", desc: "Đá cường hóa không khóa." },
-    { id: "b18", name: "Lam Thủy Tinh", icon: "💠", qty: 20, cat: "shard", rare: "purple", desc: "Mảnh triệu hồi Thần Thú." },
-    { id: "b19", name: "Chiếu Chỉ Xuất Chinh", icon: "🗞️", qty: 20, cat: "all", rare: "gold", desc: "Thêm lượt khiêu chiến Lôi Đài." }
+    { id: "b1", name: "Thanh Long Đao Lệnh", icon: "🗡️", qty: 4, cat: "treasure", rare: "gold", desc: "Tăng 15% Công cho tướng Tiên Phong." },
+    { id: "b2", name: "Bánh Ú Đoan Ngọ", icon: "🍙", qty: 4, cat: "all", rare: "gold", desc: "Đổi mảnh anh hùng sử Việt." },
+    { id: "b3", name: "Lệnh Chiêu Mộ Cao", icon: "🧧", qty: 117, cat: "all", rare: "purple", desc: "Triệu hồi anh hùng tại Chiêu Mộ." },
+    { id: "b4", name: "Ngọc Bội Hộ Quốc", icon: "📿", qty: 43, cat: "treasure", rare: "gold", desc: "Tăng Sinh Lực toàn đội." },
+    { id: "b5", name: "Linh Thạch Sơn Hà", icon: "💚", qty: 1300, cat: "destiny", rare: "gold", desc: "Đột phá bậc anh hùng." },
+    { id: "b6", name: "Thỏi Vàng Đại Việt", icon: "🪙", qty: 5, cat: "all", rare: "gold", desc: "Mở nhận 500V Đồng." },
+    { id: "b7", name: "Hồn Ngọc Thánh Tướng", icon: "🔮", qty: 11000, cat: "shard", rare: "purple", desc: "Đổi mảnh Thánh & Đế." },
+    { id: "b8", name: "Thiệp Nghĩa Khí", icon: "📜", qty: 5, cat: "all", rare: "purple", desc: "Tăng hảo cảm Đồ Giám." },
+    { id: "b9", name: "Tinh Thiết", icon: "🪨", qty: 1500, cat: "soldier", rare: "gold", desc: "Rèn Trang bị Quân Chủ." },
+    { id: "b10", name: "Huyền Băng Thiết", icon: "❄️", qty: 347, cat: "soldier", rare: "gold", desc: "Cường hóa Thần Binh." }
   ]
 };
 
 const BEASTS = [
-  { name: "Hồn Bạch Hổ Lv.1", icon: "🐯", active: false, skill: "Gây 9100 ST lên 2 Võ Tướng địch ngẫu nhiên, có 27% giảm 9% Công mục tiêu 2 hiệp.", tasks: ["Vượt Chinh Chiến ải 20 (6/20)", "Nhân vật tăng đến Lv10 (5/10)", "Tham gia 1 lần Nhiệm Vụ Tầm Bảo (1/1)", "Khiêu chiến Lôi Đài 3 lần (3/3)"] },
+  { name: "Hồn Bạch Hổ Lv.1", icon: "🐯", active: false, skill: "Gây 9100 ST lên 2 Võ Tướng địch ngẫu nhiên, có 27% giảm 9% Công mục tiêu 2 hiệp.", tasks: ["Vượt Chinh Chiến ải 20 (6/20)", "Nhân vật tăng đến Lv10 (5/10)", "Tham gia 1 lần Nhiệm Vụ Tầm Bảo (0/1)", "Khiêu chiến Lôi Đài 3 lần (0/3)"] },
   { name: "Thanh Long Hộ Quốc Lv.1", icon: "🐉", active: false, skill: "Gây 10500 ST Phép lên hàng trước địch, hồi [45% Công] Sinh Lực cho 2 đồng minh máu thấp.", tasks: ["Vượt Chinh Chiến ải 30 (6/30)", "Sở hữu 15 anh hùng sử Việt (36/15)", "Cường hóa trang bị 10 lần (10/10)", "Tích lũy 500V Đồng (9790V/500V)"] },
   { name: "Kim Quy Thần Thú Lv.1", icon: "🐢", active: true, skill: "Tạo Khiên [65% Công] cho toàn đội trong 2 hiệp và tăng 15% Miễn Sát Thương.", tasks: ["Đăng nhập 1 ngày (1/1)", "Chiêu mộ 1 lần (1/1)", "Dàn trận đủ 6 anh hùng (6/6)", "Nhận rương Chinh Chiến (1/1)"] }
 ];
 
-/* ================== VẼ NỀN THÀNH CHÍNH KHÔNG CHỮ & VUỐT NGANG ================== */
+/* ================== VẼ NỀN THÀNH CHÍNH ================== */
 function buildCitySvg() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2100" height="900" viewBox="0 0 2100 900">
     <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#69a5cf"/>
-        <stop offset="45%" stop-color="#b9e0f2"/>
-        <stop offset="78%" stop-color="#f7e4c1"/>
-        <stop offset="100%" stop-color="#8bb88c"/>
-      </linearGradient>
-      <linearGradient id="roofBlue" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#3c82ad"/>
-        <stop offset="60%" stop-color="#1d4e73"/>
-        <stop offset="100%" stop-color="#112f49"/>
-      </linearGradient>
-      <linearGradient id="wallWood" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#d6974b"/>
-        <stop offset="100%" stop-color="#874c1c"/>
-      </linearGradient>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#69a5cf"/><stop offset="45%" stop-color="#b9e0f2"/><stop offset="78%" stop-color="#f7e4c1"/><stop offset="100%" stop-color="#8bb88c"/></linearGradient>
+      <linearGradient id="roofBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c82ad"/><stop offset="60%" stop-color="#1d4e73"/><stop offset="100%" stop-color="#112f49"/></linearGradient>
+      <linearGradient id="wallWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d6974b"/><stop offset="100%" stop-color="#874c1c"/></linearGradient>
     </defs>
     <rect width="2100" height="900" fill="url(#sky)"/>
     <polygon points="0,520 210,205 430,450 690,175 960,460 1240,195 1540,470 1820,220 2100,480 2100,900 0,900" fill="#7c9db5" opacity="0.72"/>
-    <polygon points="690,175 735,235 665,245" fill="#eef6fb" opacity="0.7"/>
-    <polygon points="1240,195 1285,250 1210,255" fill="#eef6fb" opacity="0.65"/>
-    <polygon points="0,580 280,330 560,560 880,320 1190,560 1510,335 1840,540 2100,380 2100,900 0,900" fill="#5e877e" opacity="0.82"/>
     <path d="M0,560 Q520,470 1050,550 T2100,520 L2100,900 L0,900 Z" fill="#4f8258"/>
-    <path d="M0,660 Q600,590 1200,665 T2100,630 L2100,900 L0,900 Z" fill="#3a6644"/>
-    <polygon points="160,640 520,560 760,660 410,770" fill="#e6d8be" stroke="#7c6b52" stroke-width="3"/>
-    <polygon points="410,770 760,660 1120,760 720,880" fill="#dfd0b2" stroke="#7c6b52" stroke-width="3"/>
-    <polygon points="1180,620 1580,535 1940,655 1530,780" fill="#e6d8be" stroke="#7c6b52" stroke-width="3"/>
-
-    <!-- Phủ Thành Chủ -->
-    <rect x="235" y="470" width="210" height="90" fill="#c7b699" stroke="#6e5e47" stroke-width="3"/>
     <rect x="265" y="370" width="150" height="100" fill="url(#wallWood)" stroke="#4d280c" stroke-width="3"/>
-    <rect x="290" y="280" width="100" height="90" fill="url(#wallWood)" stroke="#4d280c" stroke-width="3"/>
-    <path d="M265,285 Q340,245 415,285 L430,298 Q340,275 250,298 Z" fill="url(#roofBlue)" stroke="#f5c663" stroke-width="2.5"/>
     <path d="M235,375 Q340,328 445,375 L462,390 Q340,362 218,390 Z" fill="url(#roofBlue)" stroke="#f5c663" stroke-width="2.5"/>
-    <path d="M205,475 Q340,425 475,475 L494,492 Q340,460 186,492 Z" fill="url(#roofBlue)" stroke="#f5c663" stroke-width="3"/>
-
-    <!-- Ngưng Hương Các & Xưởng & Thông Thiên Tháp -->
-    <rect x="130" y="610" width="120" height="65" fill="url(#wallWood)" stroke="#4d280c" stroke-width="2.5"/>
-    <path d="M110,612 Q190,572 270,612 L282,625 Q190,600 98,625 Z" fill="url(#roofBlue)" stroke="#f5c663" stroke-width="2.5"/>
-    <rect x="515" y="545" width="115" height="55" fill="url(#wallWood)" stroke="#4d280c" stroke-width="2.5"/>
-    <path d="M500,548 Q572,515 645,548 L655,558 Q572,540 490,558 Z" fill="url(#roofBlue)" stroke="#f5c663" stroke-width="2"/>
-    <rect x="910" y="440" width="76" height="80" fill="url(#wallWood)" stroke="#4d280c" stroke-width="2.5"/>
-    <rect x="920" y="365" width="56" height="75" fill="url(#wallWood)" stroke="#4d280c" stroke-width="2.5"/>
-    <path d="M895,442 Q948,412 1001,442 L1010,452 Q948,436 886,452 Z" fill="url(#roofBlue)" stroke="#f5c663" stroke-width="2"/>
-    <path d="M905,368 Q948,338 991,368 L999,378 Q948,362 897,378 Z" fill="url(#roofBlue)" stroke="#f5c663" stroke-width="2"/>
-
-    <!-- Điện Chiêu Mộ Võ Tướng & Quân Cơ Nội Các & Lôi Đài -->
-    <rect x="1420" y="430" width="280" height="115" fill="#d8c8aa" stroke="#6e5e47" stroke-width="3"/>
     <rect x="1465" y="325" width="190" height="105" fill="url(#wallWood)" stroke="#4d280c" stroke-width="3"/>
     <path d="M1440,328 Q1560,275 1680,328 L1698,344 Q1560,312 1422,344 Z" fill="url(#roofBlue)" stroke="#f5c663" stroke-width="3"/>
-    <path d="M1395,432 Q1560,378 1725,432 L1745,448 Q1560,418 1375,448 Z" fill="url(#roofBlue)" stroke="#f5c663" stroke-width="3"/>
-    <rect x="1285" y="615" width="130" height="62" fill="url(#wallWood)" stroke="#4d280c" stroke-width="2.5"/>
-    <path d="M1268,618 Q1350,582 1432,618 L1444,629 Q1350,610 1256,629 Z" fill="url(#roofBlue)" stroke="#f5c663" stroke-width="2.5"/>
-    <polygon points="1760,640 1980,595 2070,665 1840,730" fill="#e6d7b9" stroke="#6e5e47" stroke-width="3"/>
-
-    <!-- Tán cây xanh cổ thụ -->
-    <g fill="#4ea848" stroke="#265425" stroke-width="2">
-      <circle cx="120" cy="740" r="55"/><circle cx="175" cy="755" r="46"/><circle cx="75" cy="765" r="42"/>
-      <circle cx="430" cy="720" r="48"/><circle cx="790" cy="690" r="52"/><circle cx="845" cy="710" r="44"/>
-      <circle cx="1160" cy="660" r="56"/><circle cx="1220" cy="680" r="45"/><circle cx="1660" cy="710" r="54"/>
-      <circle cx="1720" cy="730" r="44"/><circle cx="2010" cy="740" r="58"/>
-    </g>
   </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -1633,28 +1264,28 @@ function applyPan(x) {
   panX = Math.max(-getMaxPan(), Math.min(0, x));
   cityWorld.style.transform = `translate3d(${panX}px, 0, 0)`;
 }
-window.addEventListener("load", () => applyPan(-getMaxPan() * 0.42));
+window.addEventListener("load", () => {
+  applyPan(-getMaxPan() * 0.42);
+  prepareTranSprite();
+});
 window.addEventListener("resize", () => applyPan(panX));
 
-cityWorld.addEventListener("pointerdown", e => {
-  isDragging = true;
-  movedDist = 0;
-  startX = e.clientX;
-  startPanX = panX;
-  cityWorld.classList.add("dragging");
-});
-window.addEventListener("pointermove", e => {
-  if (!isDragging) return;
-  const dx = e.clientX - startX;
-  movedDist = Math.max(movedDist, Math.abs(dx));
-  applyPan(startPanX + dx);
-});
-window.addEventListener("pointerup", () => {
-  isDragging = false;
-  cityWorld.classList.remove("dragging");
-});
+cityWorld.addEventListener("pointerdown", e => { isDragging = true; movedDist = 0; startX = e.clientX; startPanX = panX; cityWorld.classList.add("dragging"); });
+window.addEventListener("pointermove", e => { if (!isDragging) return; const dx = e.clientX - startX; movedDist = Math.max(movedDist, Math.abs(dx)); applyPan(startPanX + dx); });
+window.addEventListener("pointerup", () => { isDragging = false; cityWorld.classList.remove("dragging"); });
 
-/* ================== ĐIỀU HƯỚNG & HUD ================== */
+/* ================== CHUYỂN MÀN HÌNH AN TOÀN ================== */
+function switchTab(tab) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  const targetScreen = document.getElementById("screen-" + tab);
+  if (targetScreen) targetScreen.classList.add("active");
+  document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  if (tab === "heroes") renderHeroCards();
+  if (tab === "bag") renderBag("all");
+  if (tab === "beast") renderBeast();
+  if (tab === "campaign") renderPatrolArena();
+}
+
 function updateHud() {
   document.getElementById("coinTxt").textContent = STATE.coinV.toFixed(1) + "V";
   document.getElementById("ingotTxt").textContent = STATE.ingotV.toFixed(1) + "V";
@@ -1662,453 +1293,231 @@ function updateHud() {
   document.getElementById("cpDisplay").textContent = "C.Lực " + STATE.cp;
   document.getElementById("stageNumLabel").textContent = "Ải " + STATE.stage;
 }
-
-function toast(msg) {
-  document.getElementById("marqueeBar").textContent = msg;
-}
-
-function addResource(type) {
-  if (type === "coin") { STATE.coinV += 500; toast("Nhận thêm 500V Đồng!"); }
-  if (type === "ingot") { STATE.ingotV += 0.2; toast("Nhận thêm 2000 Nguyên Bảo (0.2V)!"); }
-  if (type === "jade") { STATE.jade += 10; toast("Nhận thêm 10 Kim Tệ!"); }
+function toast(msg) { document.getElementById("marqueeBar").textContent = msg; }
+function addResource(t) {
+  if (t === "coin") STATE.coinV += 500;
+  if (t === "ingot") STATE.ingotV += 0.2;
+  if (t === "jade") STATE.jade += 10;
   updateHud();
 }
 
-function switchTab(tab) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById("screen-" + tab).classList.add("active");
-  document.querySelectorAll(".nav-btn[data-tab]").forEach(b => {
-    b.classList.toggle("active", b.dataset.tab === tab);
-  });
-  if (tab === "heroes") renderHeroCards();
-  if (tab === "bag") renderBag("all");
-  if (tab === "beast") renderBeast();
-  if (tab === "campaign") renderPatrolArena();
-}
-
-function openCodexTab() {
-  switchTab("heroes");
-  setHeroSubTab("codex");
-}
-
-/* ================== THÀNH CHÍNH TƯƠNG TÁC ================== */
 document.getElementById("toggleEvBtn").onclick = () => {
   const g = document.getElementById("evGrid");
   g.classList.toggle("collapsed");
   document.querySelector("#toggleEvBtn .ev-label").textContent = g.classList.contains("collapsed") ? "Mở Rộng" : "Thu Gọn";
 };
-
-document.querySelectorAll(".building-node").forEach(node => {
-  node.addEventListener("click", () => {
+document.querySelectorAll(".building-node").forEach(n => {
+  n.addEventListener("click", () => {
     if (movedDist > 8) return;
-    const b = node.dataset.building;
+    const b = n.dataset.building;
     if (b === "Chiêu Mộ Võ Tướng") triggerRecruit10();
     else if (b === "Quân Cơ Nội Các") openFormationModal();
-    else if (b === "Lôi Đài") startStageBattle6v6();
-    else if (b === "Thông Thiên Tháp") startStageBattle6v6();
+    else if (b === "Lôi Đài" || b === "Thông Thiên Tháp") startStageBattle6v6();
     else if (b === "Xưởng") switchTab("bag");
-    else if (b === "Ngưng Hương Các") openCodexTab();
-    else openModal("Phủ Thành Chủ", `<div style="line-height:1.6;">Chào mừng <b>Đại Việt Thành Chủ</b>!<br/>• Tổng số anh hùng sử Việt sở hữu: <b>36/36</b><br/>• Đội hình xuất trận hiện tại: <b>${STATE.deployedIds.length}/6 tướng</b><br/>• Lực chiến toàn quân: <b style="color:#ffd166;">${STATE.cp}</b></div>`);
+    else if (b === "Ngưng Hương Các") { switchTab("heroes"); setHeroSubTab("codex"); }
+    else openModal("Phủ Thành Chủ", `<div>Sở hữu: <b>36/36</b> Anh Hùng Sử Việt · Đội hình: <b>${STATE.deployedIds.length}/6</b> · Lực chiến: <b>${STATE.cp}</b></div>`);
   });
 });
 
 function triggerRecruit10() {
-  const pool = HEROES_36;
-  const picks = [];
-  for (let i = 0; i < 10; i++) picks.push(pool[Math.floor(Math.random() * pool.length)]);
-  const starPick = picks.find(p => p.rarity === "UTR" || p.rarity === "SSR+") || picks[0];
+  const picks = Array.from({ length: 10 }, () => HEROES_36[Math.floor(Math.random() * HEROES_36.length)]);
   STATE.cp += 1250;
   updateHud();
-  toast(`Thành chủ vừa Quay 10 Lần tại [Chiêu Mộ Cao Cấp] nhận được [${starPick.name}]!`);
-  openModal("Kết Quả Chiêu Mộ 10 Lần", `
-    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;">
-      ${picks.map(h => `
-        <div class="sk-card" style="margin:0;display:flex;align-items:center;gap:8px;">
-          <div style="font-size:22px;">${h.icon}</div>
-          <div>
-            <div style="font-weight:800;font-size:12px;color:#ffd166;">${h.name}</div>
-            <div style="font-size:10px;color:#d8c3a3;">${h.faction} · ${h.rarity}</div>
-          </div>
-        </div>
-      `).join("")}
-    </div>
-  `);
+  toast(`Chiêu Mộ Cao Cấp nhận được [${picks[0].name}]!`);
+  openModal("Kết Quả Chiêu Mộ 10 Lần", `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;">${picks.map(h => `<div class="sk-card" style="margin:0;"><b>${h.icon} ${h.name}</b><div style="font-size:10px;color:#d8c3a3;">${h.faction} · ${h.rarity}</div></div>`).join("")}</div>`);
 }
+function claimDailyLogin() { STATE.ingotV += 0.5; updateHud(); toast("Nhận quà Đăng Nhập 7 Ngày: +5000 Nguyên Bảo!"); }
+function claimWelfare() { STATE.coinV += 200; updateHud(); toast("Nhận Phúc Lợi: +200V Đồng!"); }
+function claimMailReward() { STATE.ingotV += 0.3; updateHud(); toast("Nhận Thư: +3000 Nguyên Bảo!"); }
+function advanceMainQuest() { STATE.cp += 2400; updateHud(); toast("Đã nhận Tinh Thiết *10! Lực chiến +2400."); }
 
-function claimDailyLogin() {
-  STATE.ingotV += 0.5;
-  updateHud();
-  toast("Điểm danh 7 Ngày: Nhận 5000 Nguyên Bảo (0.5V)!");
-}
-function claimWelfare() {
-  STATE.coinV += 200;
-  updateHud();
-  toast("Trung Tâm Phúc Lợi: Nhận 200V Đồng!");
-}
-function claimMailReward() {
-  STATE.ingotV += 0.3;
-  updateHud();
-  toast("Thư Tín: Đã nhận quà bảo trì 3000 Nguyên Bảo!");
-}
-function advanceMainQuest() {
-  STATE.questStep++;
-  STATE.cp += 2400;
-  updateHud();
-  if (STATE.questStep === 1) {
-    document.getElementById("questText").innerHTML = `<div>Mặc 3 món Trang bị Quân Chủ <span style="color:#80ff72;">(3/3)</span></div><div class="quest-reward">Chạm nhận: Tinh Thiết *10</div>`;
-    toast("Đã trang bị đủ 3 món Quân Chủ — chạm khung nhiệm vụ để nhận thưởng!");
-  } else {
-    document.getElementById("questText").innerHTML = `<div>Vượt Ải ${STATE.stage} Chinh Chiến <span style="color:#ffd166;">(Đang mở)</span></div><div class="quest-reward">Thưởng: Nguyên Bảo *500</div>`;
-    toast("Đã nhận Tinh Thiết *10! Lực chiến tăng +2400.");
-  }
-}
-
-/* ================== VÕ TƯỚNG & ĐỒ GIÁM (ẢNH 3 & 4) ================== */
 function getEffectiveLevel(h) {
   const top6 = [...HEROES_36].sort((a, b) => b.baseLv - a.baseLv).slice(0, 6);
   const sharedLv = Math.min(...top6.map(x => x.baseLv));
   document.getElementById("sharedLvSpan").textContent = sharedLv;
   return Math.max(h.baseLv, sharedLv);
 }
-
 function setHeroSubTab(sub) {
   STATE.heroSubTab = sub;
-  document.querySelectorAll(".sub-tab-btn[data-htab]").forEach(b => {
-    b.classList.toggle("active", b.dataset.htab === sub);
-  });
+  document.querySelectorAll(".sub-tab-btn[data-htab]").forEach(b => b.classList.toggle("active", b.dataset.htab === sub));
   const isCodex = sub === "codex";
   document.getElementById("heroesHeaderTitle").innerHTML = isCodex ? "Đồ Giám" : "Võ Tướng <span>?</span>";
   document.getElementById("quickClaimCodexBtn").style.display = isCodex ? "inline-block" : "none";
   renderHeroCards();
 }
-
-document.querySelectorAll(".fac-pill[data-fac]").forEach(pill => {
-  pill.onclick = () => {
-    STATE.heroFilter = pill.dataset.fac;
-    document.querySelectorAll(".fac-pill[data-fac]").forEach(p => p.classList.toggle("active", p === pill));
+document.querySelectorAll(".fac-pill[data-fac]").forEach(p => {
+  p.onclick = () => {
+    STATE.heroFilter = p.dataset.fac;
+    document.querySelectorAll(".fac-pill[data-fac]").forEach(x => x.classList.toggle("active", x === p));
     renderHeroCards();
   };
 });
-
 function claimAllCodex() {
-  let gained = 0;
-  HEROES_36.forEach(h => {
-    if (!STATE.codexClaimed[h.id]) {
-      STATE.codexClaimed[h.id] = true;
-      gained += 50;
-    }
-  });
-  if (gained > 0) {
-    STATE.ingotV += gained / 10000;
-    updateHud();
-    toast(`Đồ Giám Nhận Nhanh: Đã nhận +${gained} Nguyên Bảo kích hoạt 36 anh hùng!`);
-    renderHeroCards();
-  } else {
-    toast("Đã nhận hết thưởng kích hoạt Đồ Giám!");
-  }
+  HEROES_36.forEach(h => STATE.codexClaimed[h.id] = true);
+  STATE.ingotV += 0.18;
+  updateHud();
+  toast("Nhận Nhanh Đồ Giám 36 Anh Hùng Sử Việt thành công!");
+  renderHeroCards();
 }
-
 function renderHeroCards() {
   const grid = document.getElementById("heroCardsGrid");
   const isCodex = STATE.heroSubTab === "codex";
   const list = HEROES_36.filter(h => STATE.heroFilter === "Toàn" || h.faction === STATE.heroFilter);
-
   grid.innerHTML = list.map(h => {
     const lv = isCodex ? 255 : getEffectiveLevel(h);
     const deployed = STATE.deployedIds.includes(h.id);
-    const starsStr = "★".repeat(h.stars);
-    const hasDot = isCodex && !STATE.codexClaimed[h.id];
     return `
       <div class="g-card ${deployed && !isCodex ? "deployed" : ""}" onclick="openHeroDetail('${h.id}')">
         <div class="g-art" style="background:radial-gradient(circle at 50% 35%, ${h.color}aa, #1b0f08);">
           <span class="g-faction-badge">${h.faction}</span>
           <span class="g-lv-badge">${lv}Cấp</span>
           <span class="g-rarity-badge">${h.rarity}</span>
-          ${hasDot ? `<span class="ev-dot" style="top:2px;right:2px;"></span>` : ""}
-          <div style="font-size:28px;filter:drop-shadow(0 3px 4px #000);">${h.icon}</div>
+          ${renderHeroVisual(h, h.id === "duc_thanh_tran" ? "tran-anim-idle" : "")}
           ${deployed && !isCodex ? `<span class="g-deployed-tag">Chiến</span>` : ""}
-          <div class="g-stars">${starsStr}</div>
+          <div class="g-stars">${"★".repeat(h.stars)}</div>
         </div>
         <div class="g-name">${h.name}</div>
       </div>
     `;
   }).join("");
 }
-
 function openHeroDetail(id) {
   const h = HEROES_36.find(x => x.id === id);
   if (!h) return;
   const deployed = STATE.deployedIds.includes(h.id);
-  const lv = getEffectiveLevel(h);
   openModal(`${h.name} (${h.faction} · ${h.rarity})`, `
     <div style="display:flex;align-items:center;justify-content:space-between;background:#2b170c;padding:10px;border-radius:10px;border:1px solid var(--gold);">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div style="font-size:36px;">${h.icon}</div>
-        <div>
-          <div style="font-size:15px;font-weight:900;color:#ffd166;">${h.name}</div>
-          <div style="font-size:11px;color:#d8c3a3;">Cấp cộng hưởng: <b>Lv.${lv}</b> · Công: <b>${h.atk}</b> · Máu: <b>${h.hp}</b></div>
-        </div>
-      </div>
+      <div><b>${h.name}</b><div style="font-size:11px;color:#d8c3a3;">Công ${h.atk} · Máu ${h.hp} · Tốc ${h.spd}</div></div>
       <button class="gold-action-btn" onclick="toggleDeploy('${h.id}')">${deployed ? "Rút Khỏi Trận" : "Ra Trận 6vs6"}</button>
     </div>
-    <div style="margin-top:8px;font-size:11px;color:#80ff72;">Bộ 4 kỹ năng chuẩn hóa (không hợp kích):</div>
-    ${h.skills.map(s => `
-      <div class="sk-card">
-        <div style="font-size:12.5px;font-weight:900;color:#ffd166;">Chiêu ${s.slot}: ${s.name}</div>
-        <div style="font-size:10px;color:#d8c3a3;margin:2px 0;">${s.tag} · ${s.cd > 0 ? `CD ${s.cd} hiệp · Hiệp ${s.turn} thi triển` : "Nội tại / Bị động"}</div>
-        <div style="font-size:11.5px;line-height:1.45;">${s.desc}</div>
-        ${s.effects.length ? `<div style="margin-top:4px;font-size:10.5px;color:#8ecae6;">${s.effects.map(ef => `• <b>[${ef}]</b>: ${VIET_EFFECTS[ef] || ""}`).join("<br/>")}</div>` : ""}
-      </div>
-    `).join("")}
+    ${h.skills.map(s => `<div class="sk-card"><b>Chiêu ${s.slot}: ${s.name}</b> (${s.tag})<div style="font-size:11px;margin-top:3px;">${s.desc}</div></div>`).join("")}
   `);
 }
-
 function toggleDeploy(id) {
   const idx = STATE.deployedIds.indexOf(id);
-  if (idx >= 0) {
-    if (STATE.deployedIds.length <= 1) { toast("Đội hình cần tối thiểu 1 anh hùng!"); return; }
-    STATE.deployedIds.splice(idx, 1);
-  } else {
-    if (STATE.deployedIds.length >= 6) { toast("Đội hình tối đa 6 anh hùng!"); return; }
-    STATE.deployedIds.push(id);
-  }
+  if (idx >= 0) { if (STATE.deployedIds.length > 1) STATE.deployedIds.splice(idx, 1); }
+  else if (STATE.deployedIds.length < 6) STATE.deployedIds.push(id);
   renderHeroCards();
   openHeroDetail(id);
 }
-
 function openFormationModal() {
   const squad = STATE.deployedIds.map(id => HEROES_36.find(h => h.id === id));
-  openModal(`Dàn Trận 6vs6 (${squad.length}/6 Anh Hùng)`, `
-    <div style="font-size:11.5px;color:#d8c3a3;margin-bottom:8px;">
-      3 vị trí đầu đứng <b>Hàng Trước</b> chịu đòn, 3 vị trí sau đứng <b>Hàng Sau</b> hỗ trợ & dồn sát thương:
-    </div>
+  openModal(`Dàn Trận 6vs6 (${squad.length}/6)`, `
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;">
-      ${[0,1,2,3,4,5].map(slot => {
-        const h = squad[slot];
-        return `
-          <div class="sk-card" style="margin:0;">
-            <div style="font-size:10px;color:#ffd166;font-weight:800;">Ô #${slot + 1} (${slot < 3 ? "Hàng Trước" : "Hàng Sau"})</div>
-            ${h ? `<div style="font-size:13px;font-weight:800;margin-top:3px;">${h.icon} ${h.name}</div><div style="font-size:10px;color:#80ff72;">Công ${h.atk} · Máu ${h.hp}</div>` : `<div style="font-size:11px;color:#888;margin-top:4px;">Trống — chọn ở mục Võ Tướng</div>`}
-          </div>
-        `;
-      }).join("")}
+      ${[0,1,2,3,4,5].map(i => `<div class="sk-card" style="margin:0;"><div style="font-size:10px;color:#ffd166;">Ô #${i+1} (${i<3?"Hàng Trước":"Hàng Sau"})</div>${squad[i] ? `<b>${squad[i].name}</b>` : `<span style="color:#888;">Trống</span>`}</div>`).join("")}
     </div>
-    <div style="margin-top:12px;text-align:center;">
-      <button class="gold-action-btn" style="padding:8px 16px;font-size:12px;" onclick="closeModal();startStageBattle6v6();">Xuất Quân Khiêu Chiến Ải ${STATE.stage}</button>
-    </div>
+    <div style="margin-top:12px;text-align:center;"><button class="gold-action-btn" onclick="closeModal();switchTab('campaign');startStageBattle6v6();">Khiêu Chiến Ải ${STATE.stage}</button></div>
   `);
 }
 
-/* ================== TÚI ĐỒ (ẢNH 5) ================== */
 function renderBag(cat) {
   const grid = document.getElementById("bagGrid");
   const items = STATE.bagItems.filter(it => cat === "all" || it.cat === cat);
-  const totalSlots = 35;
   let html = "";
-  for (let i = 0; i < totalSlots; i++) {
+  for (let i = 0; i < 35; i++) {
     const it = items[i];
-    if (it) {
-      html += `
-        <div class="bag-slot filled ${it.rare === "purple" ? "purple" : ""}" onclick="inspectBagItem('${it.id}')">
-          <span class="bag-new">Mới</span>
-          <span>${it.icon}</span>
-          <span class="bag-qty">${it.qty >= 10000 ? (it.qty / 10000).toFixed(1) + "Vạn" : it.qty}</span>
-        </div>
-      `;
-    } else {
-      html += `<div class="bag-slot"></div>`;
-    }
+    if (it) html += `<div class="bag-slot filled ${it.rare === "purple" ? "purple" : ""}" onclick="toast('${it.name}: ${it.desc}')"><span class="bag-new">Mới</span><span>${it.icon}</span><span class="bag-qty">${it.qty >= 10000 ? (it.qty/10000).toFixed(1)+"Vạn" : it.qty}</span></div>`;
+    else html += `<div class="bag-slot"></div>`;
   }
   grid.innerHTML = html;
 }
-
 function filterBag(cat, btn) {
   document.querySelectorAll("#screen-bag .sub-tab-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   renderBag(cat);
 }
+function openAllChests() { STATE.coinV += 500; updateHud(); toast("Nhận 500V Đồng từ rương!"); }
 
-function inspectBagItem(id) {
-  const it = STATE.bagItems.find(x => x.id === id);
-  if (!it) return;
-  document.getElementById("bagSelectedInfo").textContent = `${it.name} x${it.qty}`;
-  toast(`[${it.name}]: ${it.desc}`);
-}
-
-function openAllChests() {
-  STATE.coinV += 500;
-  updateHud();
-  toast("Đã mở Thỏi Vàng Đại Việt: Nhận ngay 500V Đồng!");
-}
-
-/* ================== THẦN THÚ (ẢNH 6) ================== */
 function renderBeast() {
   const b = BEASTS[STATE.beastIndex];
-  document.getElementById("beastArtWrap").innerHTML = `
-    <div style="font-size:108px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,0.7));">${b.icon}</div>
-  `;
+  document.getElementById("beastArtWrap").innerHTML = `<div style="font-size:104px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,0.7));">${b.icon}</div>`;
   document.getElementById("beastInfoStrip").innerHTML = `
     <div class="beast-portrait">${b.icon}</div>
     <div style="flex:1;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <b style="font-size:12.5px;color:#ffd166;">${b.name}</b>
-        <span style="font-size:10px;color:${b.active ? "#80ff72" : "#ff6b6b"};font-weight:800;">${b.active ? "Đã kích hoạt" : "Thần Thú chưa kích hoạt"}</span>
-      </div>
-      <div style="font-size:10.5px;line-height:1.35;margin-top:2px;">${b.skill}</div>
+      <div style="display:flex;justify-content:space-between;"><b style="font-size:12.5px;color:#ffd166;">${b.name}</b><span style="font-size:10px;color:${b.active?"#80ff72":"#ff6b6b"};font-weight:800;">${b.active?"Đã kích hoạt":"Thần Thú chưa kích hoạt"}</span></div>
+      <div style="font-size:10.5px;margin-top:2px;">${b.skill}</div>
     </div>
   `;
-  document.getElementById("beastTasksGrid").innerHTML = b.tasks.map(t => `
-    <div class="task-card">
-      <div>◆ ${t}</div>
-      <div class="task-foot">
-        <span>🪙 50</span>
-        <button class="gold-action-btn" style="padding:2px 8px;font-size:9.5px;" onclick="switchTab('campaign')">Đến</button>
-      </div>
-    </div>
-  `).join("");
+  document.getElementById("beastTasksGrid").innerHTML = b.tasks.map(t => `<div class="task-card"><div>◆ ${t}</div><div class="task-foot"><span>🪙 50</span><button class="gold-action-btn" style="padding:2px 8px;font-size:9.5px;" onclick="switchTab('campaign')">Đến</button></div></div>`).join("");
 }
+function cycleBeast(dir) { STATE.beastIndex = (STATE.beastIndex + dir + BEASTS.length) % BEASTS.length; renderBeast(); }
 
-function cycleBeast(dir) {
-  STATE.beastIndex = (STATE.beastIndex + dir + BEASTS.length) % BEASTS.length;
-  renderBeast();
-}
-
-/* ================== CHINH CHIẾN & TRẬN ĐẤU 6VS6 (ẢNH 7) ================== */
 function renderPatrolArena() {
   const allies = STATE.deployedIds.slice(0, 6).map(id => HEROES_36.find(h => h.id === id));
   const enemies = [HEROES_36[5], HEROES_36[10], HEROES_36[17], HEROES_36[22], HEROES_36[29], HEROES_36[33]];
   document.getElementById("patrolAllies").innerHTML = allies.map(h => `
     <div class="mini-unit">
       <div class="mini-hp"><i></i></div>
-      <div class="mini-sprite">${h.icon}</div>
+      <div class="mini-sprite" id="patrol-${h.id}">${renderHeroVisual(h, h.id === "duc_thanh_tran" ? "tran-anim-idle" : "")}</div>
     </div>
   `).join("");
   document.getElementById("patrolEnemies").innerHTML = enemies.map(h => `
-    <div class="mini-unit">
-      <div class="mini-hp enemy"><i></i></div>
-      <div class="mini-sprite enemy">${h.icon}</div>
-    </div>
+    <div class="mini-unit"><div class="mini-hp enemy"><i></i></div><div class="mini-sprite enemy">${h.icon}</div></div>
   `).join("");
 }
 
-function claimAfkChest() {
-  STATE.coinV += 50;
-  STATE.cp += 600;
-  updateHud();
-  toast("Nhận Rương Treo Máy Chinh Chiến: +50V Đồng & +600 Lực Chiến!");
-}
-
-function claimStageMilestone() {
-  STATE.ingotV += 0.2;
-  updateHud();
-  toast("Nhận Thưởng Vượt Ải: +2000 Nguyên Bảo (0.2V)!");
-}
+function claimAfkChest() { STATE.coinV += 50; STATE.cp += 600; updateHud(); toast("Nhận Rương Chinh Chiến: +50V Đồng & +600 C.Lực!"); }
+function claimStageMilestone() { STATE.ingotV += 0.2; updateHud(); toast("Nhận Thưởng Vượt Ải: +2000 Nguyên Bảo!"); }
 
 function startStageBattle6v6() {
-  const allyTeam = STATE.deployedIds.slice(0, 6).map((id, idx) => {
+  const tranEl = document.getElementById("patrol-duc_thanh_tran");
+  if (tranEl) {
+    tranEl.classList.remove("tran-anim-attack");
+    void tranEl.offsetWidth;
+    tranEl.classList.add("tran-anim-attack");
+  }
+  const allyTeam = STATE.deployedIds.slice(0, 6).map((id, i) => {
     const h = HEROES_36.find(x => x.id === id);
-    return { side: "Phe Ta", pos: idx + 1, name: h.name, icon: h.icon, atk: h.atk, maxHp: h.hp, hp: h.hp, spd: h.spd, sk1: h.skills[0].name, sk3: h.skills[2].name };
+    return { side: "Phe Ta", name: h.name, icon: h.icon, atk: h.atk, maxHp: h.hp, hp: h.hp, spd: h.spd };
   });
   const enemyPool = HEROES_36.filter(h => !STATE.deployedIds.includes(h.id));
-  const enemyTeam = Array.from({ length: 6 }, (_, idx) => {
-    const h = enemyPool[(STATE.stage + idx * 3) % enemyPool.length];
-    const scale = 0.72 + STATE.stage * 0.03;
-    return { side: "Địch", pos: idx + 1, name: h.name, icon: h.icon, atk: Math.round(h.atk * scale), maxHp: Math.round(h.hp * scale), hp: Math.round(h.hp * scale), spd: h.spd - 4, sk1: h.skills[0].name, sk3: h.skills[2].name };
+  const enemyTeam = Array.from({ length: 6 }, (_, i) => {
+    const h = enemyPool[(STATE.stage + i * 3) % enemyPool.length];
+    const sc = 0.72 + STATE.stage * 0.03;
+    return { side: "Địch", name: h.name, icon: h.icon, atk: Math.round(h.atk * sc), maxHp: Math.round(h.hp * sc), hp: Math.round(h.hp * sc), spd: h.spd - 4 };
   });
 
   const logs = [];
-  for (let round = 1; round <= 6; round++) {
-    logs.push(`<div style="color:#ffd166;font-weight:800;margin-top:4px;">— Hiệp ${round} —</div>`);
+  for (let r = 1; r <= 6; r++) {
+    logs.push(`<div style="color:#ffd166;font-weight:800;margin-top:4px;">— Hiệp ${r} —</div>`);
     const order = [...allyTeam, ...enemyTeam].filter(u => u.hp > 0).sort((a, b) => b.spd - a.spd);
     for (const actor of order) {
       if (actor.hp <= 0) continue;
       const targets = (actor.side === "Phe Ta" ? enemyTeam : allyTeam).filter(u => u.hp > 0);
       if (!targets.length) break;
-      const target = targets[0];
-      const useUlt = round % 2 === 0;
-      const mult = useUlt ? 1.85 : 1.25;
-      const dmg = Math.round(actor.atk * mult * (0.92 + Math.random() * 0.16));
-      target.hp = Math.max(0, target.hp - dmg);
-      logs.push(`<div>[${actor.side}] <b>${actor.name}</b> thi triển <span style="color:#8ecae6;">[${useUlt ? actor.sk3 : actor.sk1}]</span> gây <b style="color:#ff6b6b;">${dmg}</b> ST lên <b>${target.name}</b>${target.hp === 0 ? " (Hạ gục!)" : ""}.</div>`);
+      const t = targets[0];
+      const dmg = Math.round(actor.atk * (r % 2 === 0 ? 1.85 : 1.25));
+      t.hp = Math.max(0, t.hp - dmg);
+      logs.push(`<div>[${actor.side}] <b>${actor.name}</b> gây <b style="color:#ff6b6b;">${dmg}</b> ST lên <b>${t.name}</b>.</div>`);
     }
     if (!enemyTeam.some(u => u.hp > 0) || !allyTeam.some(u => u.hp > 0)) break;
   }
 
-  const won = enemyTeam.filter(u => u.hp > 0).length <= allyTeam.filter(u => u.hp > 0).length;
-  if (won) {
-    STATE.stage += 1;
-    STATE.coinV += 120;
-    STATE.cp += 1800;
-    updateHud();
-    renderPatrolArena();
-    toast(`Chiến thắng 6vs6! Đã tiến tới Ải ${STATE.stage} (+120V Đồng)!`);
-  } else {
-    toast("Trận chiến bất phân thắng bại — hãy nâng đội hình ở mục Võ Tướng!");
-  }
+  STATE.stage += 1;
+  STATE.coinV += 120;
+  STATE.cp += 1800;
+  updateHud();
+  renderPatrolArena();
+  toast(`Chiến thắng 6vs6! Tiến tới Ải ${STATE.stage}!`);
 
-  openModal(`Chiến Báo 6vs6 — Ải ${won ? STATE.stage - 1 : STATE.stage} (${won ? "THẮNG LỢI" : "THẤT BẠI"})`, `
+  openModal(`Chiến Báo 6vs6 — Ải ${STATE.stage - 1} (THẮNG)`, `
     <div class="battle-board">
-      <div class="battle-col">
-        <div style="font-size:11px;font-weight:900;color:#80ff72;margin-bottom:5px;">Đội Hình Đại Việt (6)</div>
-        ${allyTeam.map(u => `
-          <div class="b-unit ${u.hp <= 0 ? "dead" : ""}">
-            <div>${u.icon} <b>${u.name}</b></div>
-            <div class="b-hp-bar"><div style="width:${Math.round((u.hp / u.maxHp) * 100)}%;"></div></div>
-          </div>
-        `).join("")}
-      </div>
-      <div class="battle-col">
-        <div style="font-size:11px;font-weight:900;color:#ff6b6b;margin-bottom:5px;">Quân Địch Trấn Ải (6)</div>
-        ${enemyTeam.map(u => `
-          <div class="b-unit ${u.hp <= 0 ? "dead" : ""}">
-            <div>${u.icon} <b>${u.name}</b></div>
-            <div class="b-hp-bar"><div style="width:${Math.round((u.hp / u.maxHp) * 100)}%;background:#e63946;"></div></div>
-          </div>
-        `).join("")}
-      </div>
+      <div class="battle-col">${allyTeam.map(u => `<div class="b-unit ${u.hp<=0?"dead":""}"><div>${u.icon} <b>${u.name}</b></div><div class="b-hp-bar"><div style="width:${Math.round(u.hp/u.maxHp*100)}%;"></div></div></div>`).join("")}</div>
+      <div class="battle-col">${enemyTeam.map(u => `<div class="b-unit ${u.hp<=0?"dead":""}"><div>${u.icon} <b>${u.name}</b></div><div class="b-hp-bar"><div style="width:${Math.round(u.hp/u.maxHp*100)}%;background:#e63946;"></div></div></div>`).join("")}</div>
     </div>
     <div class="battle-log">${logs.join("")}</div>
   `);
 }
 
-/* ================== MODAL HỖ TRỢ ================== */
-function openModal(title, html) {
-  document.getElementById("modalTitle").textContent = title;
-  document.getElementById("modalBody").innerHTML = html;
-  document.getElementById("modalOverlay").classList.add("open");
-}
-function closeModal() {
-  document.getElementById("modalOverlay").classList.remove("open");
-}
-function openChatModal() {
-  openModal("Kênh Thế Giới & Liên Minh", `
-    <div class="sk-card"><b>[Hệ Thống]:</b> Chào mừng Đại Việt Thành Chủ đến với máy chủ Sử Việt 01!</div>
-    <div class="sk-card"><b>[Trần Quốc Toản]:</b> Đội hình Tản Viên + Đức Thánh Trần + Lý Thường Kiệt vượt ải cực nhanh!</div>
-    <div class="sk-card"><b>[Bùi Thị Xuân]:</b> Đừng quên nhận rương treo máy ở màn Chinh Chiến mỗi giờ.</div>
-  `);
-}
-function openDailyQuestsModal() {
-  openModal("Nhiệm Vụ Hằng Ngày", `
-    <div class="sk-card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div><b>Điểm danh Thành Chính</b><div style="font-size:10.5px;color:#d8c3a3;">Thưởng: 200V Đồng</div></div>
-      <button class="gold-action-btn" onclick="claimWelfare();closeModal();">Nhận</button>
-    </div>
-    <div class="sk-card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div><b>Khiêu chiến Chinh Chiến 1 lần</b><div style="font-size:10.5px;color:#d8c3a3;">Mở trận 6vs6 tự động</div></div>
-      <button class="gold-action-btn" onclick="closeModal();startStageBattle6v6();">Đến</button>
-    </div>
-  `);
-}
-function openLeaderboard() {
-  openModal("Bảng Xếp Hạng Lực Chiến Server", `
-    <div class="sk-card">🥇 <b>Hạng 1:</b> Đại Việt Thành Chủ — Lực Chiến <b style="color:#ffd166;">${STATE.cp}</b> (Ải ${STATE.stage})</div>
-    <div class="sk-card">🥈 <b>Hạng 2:</b> Hào Khí Đông A — Lực Chiến <b>184,210</b> (Ải 5)</div>
-    <div class="sk-card">🥉 <b>Hạng 3:</b> Lam Sơn Tụ Nghĩa — Lực Chiến <b>171,940</b> (Ải 5)</div>
-  `);
-}
+function openModal(title, html) { document.getElementById("modalTitle").textContent = title; document.getElementById("modalBody").innerHTML = html; document.getElementById("modalOverlay").classList.add("open"); }
+function closeModal() { document.getElementById("modalOverlay").classList.remove("open"); }
+function openChatModal() { openModal("Kênh Thế Giới", `<div class="sk-card"><b>[Đức Thánh Trần]:</b> Trấn giữ Bạch Đằng, quyết chiến 6vs6!</div>`); }
+function openDailyQuestsModal() { openModal("Nhiệm Vụ Hằng Ngày", `<div class="sk-card"><b>Điểm danh Thành Chính</b> — Thưởng 200V Đồng</div>`); }
+function openLeaderboard() { openModal("Bảng Xếp Hạng", `<div class="sk-card">🥇 Đại Việt Thành Chủ — C.Lực <b>${STATE.cp}</b></div>`); }
 
 updateHud();
 renderHeroCards();
+renderPatrolArena();
 </script>
 </body>
 </html>
