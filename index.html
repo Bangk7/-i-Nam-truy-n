@@ -140,5 +140,210 @@
 </div>
 
 <!-- Phần 2 chứa JavaScript, dán tiếp vào đây -->
+ <script>
+// ===== Dữ liệu tướng Việt Nam =====
+const ALL_GENERALS = [
+  { id: 'ngo_quyen', name: 'Ngô Quyền', era: 'Nhà Ngô', hp: 100, atk: 18,
+    comboWith: 'tran_hung_dao', comboName: 'Bạch Đằng Song Hùng' },
+  { id: 'le_hoan', name: 'Lê Hoàn', era: 'Tiền Lê', hp: 110, atk: 16,
+    comboWith: 'ly_thuong_kiet', comboName: 'Phá Tống Liên Kích' },
+  { id: 'ly_thuong_kiet', name: 'Lý Thường Kiệt', era: 'Nhà Lý', hp: 95, atk: 20,
+    comboWith: 'le_hoan', comboName: 'Phá Tống Liên Kích' },
+  { id: 'tran_hung_dao', name: 'Trần Hưng Đạo', era: 'Nhà Trần', hp: 120, atk: 17,
+    comboWith: 'ngo_quyen', comboName: 'Bạch Đằng Song Hùng' },
+  { id: 'pham_ngu_lao', name: 'Phạm Ngũ Lão', era: 'Nhà Trần', hp: 90, atk: 19,
+    comboWith: 'tran_quang_khai', comboName: 'Hàm Tử Đồng Tâm' },
+  { id: 'tran_quang_khai', name: 'Trần Quang Khải', era: 'Nhà Trần', hp: 88, atk: 18,
+    comboWith: 'pham_ngu_lao', comboName: 'Hàm Tử Đồng Tâm' },
+  { id: 'le_loi', name: 'Lê Lợi', era: 'Lê Sơ', hp: 105, atk: 19,
+    comboWith: 'nguyen_trai', comboName: 'Lam Sơn Phục Quốc' },
+  { id: 'nguyen_trai', name: 'Nguyễn Trãi', era: 'Lê Sơ', hp: 80, atk: 22,
+    comboWith: 'le_loi', comboName: 'Lam Sơn Phục Quốc' },
+  { id: 'nguyen_hue', name: 'Nguyễn Huệ', era: 'Tây Sơn', hp: 100, atk: 24,
+    comboWith: 'tran_hung_dao', comboName: 'Thần Tốc Xung Kích' }
+];
+
+// ===== Trạng thái trận đấu =====
+let playerTeam = [];
+let enemyTeam = [];
+let turn = 1;
+let battleActive = false;
+let selectedPlayerIndex = -1;
+
+// ===== Khởi tạo đội hình =====
+function initTeams() {
+  // Đội người chơi: 5 tướng cố định cho MVP
+  playerTeam = ALL_GENERALS.slice(0, 5).map(g => ({
+    ...g, maxHp: g.hp, alive: true, hasActed: false
+  }));
+  // Đội địch: 5 tướng lấy từ nửa sau danh sách, mở rộng sau
+  enemyTeam = ALL_GENERALS.slice(5, 9).map(g => ({
+    ...g, maxHp: g.hp, alive: true, hasActed: false
+  })).concat([{ ...ALL_GENERALS[0], id: 'enemy_boss', name: 'Quân Địch', hp: 80, maxHp: 80, alive: true, hasActed: false }]);
+}
+
+// ===== Render thẻ tướng =====
+function renderCard(unit, index, side) {
+  const hpPercent = Math.max(0, (unit.hp / unit.maxHp) * 100);
+  const selectedClass = (side === 'player' && index === selectedPlayerIndex) ? ' selected' : '';
+  return `<div class="card${selectedClass}" onclick="selectCard(${index}, '${side}')" data-index="${index}" data-side="${side}">
+    <div class="name">${unit.alive ? unit.name : '☠'}</div>
+    <div class="era">${unit.era || ''}</div>
+    <div class="hp-bar"><div class="hp-fill" style="width:${hpPercent}%"></div></div>
+  </div>`;
+}
+
+function renderAll() {
+  document.getElementById('player-line').innerHTML =
+    playerTeam.map((u, i) => renderCard(u, i, 'player')).join('');
+  document.getElementById('enemy-line').innerHTML =
+    enemyTeam.map((u, i) => renderCard(u, i, 'enemy')).join('');
+  document.getElementById('turn-display').textContent = `Lượt: ${turn}`;
+}
+
+// ===== Chọn thẻ =====
+function selectCard(index, side) {
+  if (!battleActive) return;
+  if (side === 'player' && playerTeam[index] && playerTeam[index].alive) {
+    selectedPlayerIndex = index;
+    renderAll();
+    checkComboHint();
+  }
+}
+
+// ===== Gợi ý hợp kích =====
+function checkComboHint() {
+  const hintEl = document.getElementById('combo-hint');
+  if (selectedPlayerIndex < 0) { hintEl.textContent = ''; return; }
+  const selected = playerTeam[selectedPlayerIndex];
+  const partnerIndex = playerTeam.findIndex((u, i) =>
+    i !== selectedPlayerIndex && u.alive && u.id === selected.comboWith
+  );
+  if (partnerIndex >= 0) {
+    hintEl.textContent = `⚡ Có thể hợp kích: ${selected.name} + ${playerTeam[partnerIndex].name} → ${selected.comboName}`;
+  } else {
+    hintEl.textContent = '';
+  }
+}
+
+// ===== Chiến đấu =====
+function log(msg) {
+  const el = document.getElementById('battle-log');
+  el.innerHTML += `<div>${msg}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
+
+function startBattle() {
+  initTeams();
+  turn = 1;
+  battleActive = true;
+  selectedPlayerIndex = -1;
+  document.getElementById('battle-log').innerHTML = '';
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-attack').disabled = false;
+  document.getElementById('btn-combo').disabled = false;
+  log('⚔️ Trận chiến bắt đầu!');
+  renderAll();
+}
+
+function playerAttack() {
+  if (!battleActive || selectedPlayerIndex < 0) {
+    log('Hãy chọn một tướng trước.');
+    return;
+  }
+  const attacker = playerTeam[selectedPlayerIndex];
+  if (!attacker.alive) { log('Tướng này đã mất.'); return; }
+
+  const targetIndex = enemyTeam.findIndex(u => u.alive);
+  if (targetIndex < 0) return;
+
+  const target = enemyTeam[targetIndex];
+  const dmg = attacker.atk + Math.floor(Math.random() * 6);
+  target.hp -= dmg;
+  log(`<span class="highlight">${attacker.name}</span> tấn công ${target.name}, gây ${dmg} sát thương.`);
+
+  if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
+
+  selectedPlayerIndex = -1;
+  renderAll();
+  checkBattleEnd();
+}
+
+function tryCombo() {
+  if (!battleActive || selectedPlayerIndex < 0) {
+    log('Hãy chọn một tướng trước.');
+    return;
+  }
+  const a = playerTeam[selectedPlayerIndex];
+  if (!a.alive) return;
+
+  const partnerIndex = playerTeam.findIndex((u, i) =>
+    i !== selectedPlayerIndex && u.alive && u.id === a.comboWith
+  );
+  if (partnerIndex < 0) {
+    log('Không tìm thấy tướng hợp kích còn sống trong đội.');
+    return;
+  }
+
+  const b = playerTeam[partnerIndex];
+  const targetIndex = enemyTeam.findIndex(u => u.alive);
+  if (targetIndex < 0) return;
+
+  const target = enemyTeam[targetIndex];
+  const dmg = (a.atk + b.atk) * 2 + Math.floor(Math.random() * 10);
+  target.hp -= dmg;
+  log(`<span class="highlight">⚡ HỢP KÍCH: ${a.comboName}!</span> ${a.name} + ${b.name} gây ${dmg} sát thương lên ${target.name}!`);
+
+  if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
+
+  selectedPlayerIndex = -1;
+  renderAll();
+  checkBattleEnd();
+}
+
+function checkBattleEnd() {
+  const playerAlive = playerTeam.filter(u => u.alive).length;
+  const enemyAlive = enemyTeam.filter(u => u.alive).length;
+  if (enemyAlive === 0) {
+    battleActive = false;
+    log('🏆 Chiến thắng!');
+    disableButtons();
+  } else if (playerAlive === 0) {
+    battleActive = false;
+    log('💀 Thất bại...');
+    disableButtons();
+  } else {
+    enemyTurn();
+  }
+}
+
+function enemyTurn() {
+  const enemy = enemyTeam.find(u => u.alive);
+  if (!enemy) return;
+  const target = playerTeam.find(u => u.alive);
+  if (!target) return;
+
+  const dmg = enemy.atk + Math.floor(Math.random() * 5);
+  target.hp -= dmg;
+  log(`${enemy.name} phản công ${target.name}, gây ${dmg} sát thương.`);
+  if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
+
+  turn++;
+  renderAll();
+  checkBattleEnd();
+}
+
+function disableButtons() {
+  document.getElementById('btn-attack').disabled = true;
+  document.getElementById('btn-combo').disabled = true;
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-start').textContent = 'Chơi lại';
+  selectedPlayerIndex = -1;
+}
+
+// Khởi tạo hiển thị ban đầu
+initTeams();
+renderAll();
+</script>
 </body>
 </html>
