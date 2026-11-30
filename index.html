@@ -186,7 +186,6 @@
   <button id="btn-start" onclick="startAutoBattle()">Bắt đầu trận</button>
 </div>
 
-<!-- Phần 2 JavaScript dán vào đây -->
 <script>
 // ===== Cấu hình chân dung từng tướng =====
 // helmet: 0=headband, 1=mũ trụ nhọn, 2=mũ có cánh, 3=mũ quan văn/miện
@@ -346,6 +345,262 @@ function renderAll() {
   document.getElementById('enemy-back').innerHTML   = renderRow(enemyTeam, 'enemy', 'back');
   document.getElementById('turn-display').textContent = `Lượt: ${turn}`;
 }
+<script>
+// ===== Log =====
+function log(msg) {
+  const el = document.getElementById('battle-log');
+  el.innerHTML += `<div>${msg}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
 
+// ===== Chọn mục tiêu =====
+function pickTarget(team) {
+  const front = team.filter(u => u.alive && u.row === 'front');
+  if (front.length > 0) return front[0];
+  const back = team.filter(u => u.alive && u.row === 'back');
+  return back.length > 0 ? back[0] : null;
+}
+function pickLowestAlly(team) {
+  const alive = team.filter(u => u.alive);
+  if (alive.length === 0) return null;
+  return alive.reduce((a, b) => (a.hp / a.maxHp < b.hp / b.maxHp ? a : b));
+}
+
+// ===== Tiện ích vị trí + FX =====
+function localPos(el) {
+  const b = document.getElementById('battlefield').getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 };
+}
+
+function spawnFx(x, y, html, ms) {
+  const layer = document.getElementById('fx-layer');
+  const fx = document.createElement('div');
+  fx.className = 'fx';
+  fx.style.left = x + 'px';
+  fx.style.top  = y + 'px';
+  fx.innerHTML = html;
+  layer.appendChild(fx);
+  setTimeout(() => fx.remove(), ms);
+}
+
+function flashAnim(uid, side, cls, ms) {
+  const el = document.querySelector(`.card[data-uid="${uid}"][data-side="${side}"]`);
+  if (!el) return;
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), ms);
+}
+
+function getCardEl(uid, side) {
+  return document.querySelector(`.card[data-uid="${uid}"][data-side="${side}"]`);
+}
+
+function spawnFloatText(target, side, text, color) {
+  const el = getCardEl(target.id, side);
+  if (!el) return;
+  const pos = localPos(el);
+  spawnFx(pos.x, pos.y - 8,
+    `<div class="dmg-num" style="color:${color}">${text}</div>`, 900);
+}
+
+function spawnSkillFx(target, side, type) {
+  const el = getCardEl(target.id, side);
+  if (!el) return;
+  const pos = localPos(el);
+  if (type === 'damage') {
+    spawnFx(pos.x, pos.y, `<div class="fx-slash"></div>`, 600);
+    spawnFx(pos.x, pos.y, `<div class="fx-slash alt"></div>`, 700);
+  } else if (type === 'pierce') {
+    spawnFx(pos.x, pos.y, `<div class="fx-arrow"></div>`, 600);
+  } else if (type === 'shield') {
+    spawnFx(pos.x, pos.y, `<div class="fx-shield"></div>`, 900);
+  } else if (type === 'heal') {
+    spawnFx(pos.x, pos.y, `<div class="fx-heal"></div>`, 950);
+  } else if (type === 'flame') {
+    spawnFx(pos.x, pos.y, `<div class="fx-flame"></div>`, 750);
+  } else if (type === 'double') {
+    spawnFx(pos.x, pos.y, `<div class="fx-slash"></div>`, 600);
+    setTimeout(() => spawnFx(pos.x, pos.y, `<div class="fx-slash"></div>`, 600), 180);
+  }
+}
+
+// ===== Thực thi chiêu nộ =====
+function executeSkill(unit, ownTeam, enemyTeam, casterSide) {
+  const targetSide = casterSide === 'player' ? 'enemy' : 'player';
+  const target = pickTarget(enemyTeam);
+  if (!target) return;
+
+  switch (unit.skillType) {
+    case 'damage': {
+      const dmg = Math.floor(unit.atk * 2.2 + Math.random() * 10);
+      target.hp -= dmg;
+      spawnSkillFx(target, targetSide, 'damage');
+      spawnFloatText(target, targetSide, '-' + dmg, '#ff5a5a');
+      log(`<span class="skill">⚡ ${unit.name} tung "${unit.skillName}"!</span> Gây ${dmg} sát thương lên ${target.name}.`);
+      if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
+      break;
+    }
+    case 'pierce': {
+      const backAlive = enemyTeam.filter(u => u.alive && u.row === 'back');
+      const pt = backAlive.length > 0 ? backAlive[0] : target;
+      const ptSide = casterSide === 'player' ? 'enemy' : 'player';
+      const dmg = Math.floor(unit.atk * 1.8 + Math.random() * 8);
+      pt.hp -= dmg;
+      spawnSkillFx(pt, ptSide, 'pierce');
+      spawnFloatText(pt, ptSide, '-' + dmg, '#ff9020');
+      log(`<span class="skill">⚡ ${unit.name} tung "${unit.skillName}"!</span> Xuyên hàng, gây ${dmg} sát thương lên ${pt.name}.`);
+      if (pt.hp <= 0) { pt.hp = 0; pt.alive = false; log(`${pt.name} đã bị hạ!`); }
+      break;
+    }
+    case 'buff_def': {
+      const ally = pickLowestAlly(ownTeam);
+      if (ally) {
+        const healAmt = Math.floor(ally.maxHp * 0.25);
+        ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
+        spawnSkillFx(ally, casterSide, 'shield');
+        spawnFloatText(ally, casterSide, '+' + healAmt, '#6cf');
+        log(`<span class="skill">🛡️ ${unit.name} tung "${unit.skillName}"!</span> Hồi ${healAmt} máu cho ${ally.name}.`);
+      }
+      break;
+    }
+    case 'heal': {
+      const ally = pickLowestAlly(ownTeam);
+      if (ally) {
+        const healAmt = Math.floor(ally.maxHp * 0.3);
+        ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
+        spawnSkillFx(ally, casterSide, 'heal');
+        spawnFloatText(ally, casterSide, '+' + healAmt, '#6c6');
+        log(`<span class="skill">💚 ${unit.name} tung "${unit.skillName}"!</span> Hồi ${healAmt} máu cho ${ally.name}.`);
+      }
+      break;
+    }
+    case 'buff_atk': {
+      ownTeam.forEach(u => { if (u.alive) u.atk += 3; });
+      spawnSkillFx(unit, casterSide, 'flame');
+      log(`<span class="skill">🔥 ${unit.name} tung "${unit.skillName}"!</span> Tăng 3 công cho toàn đội.`);
+      break;
+    }
+    case 'double_hit': {
+      for (let i = 0; i < 2; i++) {
+        const t = pickTarget(enemyTeam);
+        if (!t) break;
+        const dmg = Math.floor(unit.atk * 1.2 + Math.random() * 6);
+        t.hp -= dmg;
+        spawnSkillFx(t, targetSide, 'double');
+        spawnFloatText(t, targetSide, '-' + dmg, '#ff5a5a');
+        log(`<span class="skill">⚡ ${unit.name} tung "${unit.skillName}" (đòn ${i + 1})!</span> Gây ${dmg} sát thương lên ${t.name}.`);
+        if (t.hp <= 0) { t.hp = 0; t.alive = false; log(`${t.name} đã bị hạ!`); break; }
+      }
+      break;
+    }
+  }
+}
+
+// ===== Một lượt hành động =====
+function unitAct(unit, ownTeam, enemyTeam, side, done) {
+  if (!unit.alive || !battleActive) { done && done(); return; }
+
+  const isSkill = unit.energy >= 4;
+  const animCls = isSkill ? 'anim-skill' : 'anim-attack';
+  flashAnim(unit.id, side, animCls, 500);
+
+  setTimeout(() => {
+    if (!battleActive) { done && done(); return; }
+
+    if (isSkill) {
+      unit.energy = 0;
+      executeSkill(unit, ownTeam, enemyTeam, side);
+    } else {
+      const targetSide = side === 'player' ? 'enemy' : 'player';
+      const target = pickTarget(enemyTeam);
+      if (!target) { done && done(); return; }
+      const dmg = unit.atk + Math.floor(Math.random() * 6);
+      target.hp -= dmg;
+      unit.energy = Math.min(4, unit.energy + 2);
+      log(`${unit.name} đánh ${target.name}, ${dmg} sát thương. (+2 nộ)`);
+      if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
+
+      renderAll();
+      flashAnim(target.id, targetSide, 'anim-hit', 400);
+      spawnFloatText(target, targetSide, '-' + dmg, '#ff5a5a');
+      spawnSkillFx(target, targetSide, 'damage');
+
+      setTimeout(() => { renderAll(); done && done(); }, 200);
+      return;
+    }
+
+    renderAll();
+    setTimeout(() => { renderAll(); done && done(); }, 200);
+  }, 300);
+}
+
+// ===== Kiểm tra kết thúc =====
+function checkEnd() {
+  const pAlive = playerTeam.filter(u => u.alive).length;
+  const eAlive = enemyTeam.filter(u => u.alive).length;
+  if (eAlive === 0) {
+    battleActive = false;
+    log('🏆 <span class="highlight">CHIẾN THẮNG!</span>');
+    const btn = document.getElementById('btn-start');
+    btn.disabled = false; btn.textContent = 'Chơi lại';
+    return true;
+  }
+  if (pAlive === 0) {
+    battleActive = false;
+    log('💀 <span class="highlight">THẤT BẠI...</span>');
+    const btn = document.getElementById('btn-start');
+    btn.disabled = false; btn.textContent = 'Chơi lại';
+    return true;
+  }
+  return false;
+}
+
+// ===== Vòng lặp tự động (hàng đợi tuần tự) =====
+function runAutoBattle() {
+  if (!battleActive) return;
+
+  const players = playerTeam.filter(u => u.alive);
+  const enemies = enemyTeam.filter(u => u.alive);
+  const maxLen  = Math.max(players.length, enemies.length);
+  const queue = [];
+  for (let i = 0; i < maxLen; i++) {
+    if (players[i]) queue.push({ u: players[i], own: playerTeam, foe: enemyTeam, side: 'player' });
+    if (enemies[i]) queue.push({ u: enemies[i], own: enemyTeam, foe: playerTeam, side: 'enemy' });
+  }
+
+  let idx = 0;
+  function next() {
+    if (!battleActive) return;
+    if (checkEnd()) return;
+    while (idx < queue.length && !queue[idx].u.alive) idx++;
+    if (idx >= queue.length) {
+      turn++;
+      renderAll();
+      if (battleActive) setTimeout(runAutoBattle, 400);
+      return;
+    }
+    const item = queue[idx++];
+    unitAct(item.u, item.own, item.foe, item.side, next);
+  }
+  next();
+}
+
+// ===== Bắt đầu =====
+function startAutoBattle() {
+  initTeams();
+  turn = 1;
+  battleActive = true;
+  document.getElementById('battle-log').innerHTML = '';
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-start').textContent = 'Đang diễn ra...';
+  log('⚔️ Trận chiến tự động 6v6 bắt đầu!');
+  renderAll();
+  runAutoBattle();
+}
+
+// Khởi tạo hiển thị
+initTeams();
+renderAll();
+</script>
 </body>
 </html>
