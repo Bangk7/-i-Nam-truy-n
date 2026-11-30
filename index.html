@@ -3,603 +3,777 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Danh Tướng Việt - Tự động 6v6</title>
+<title>Danh Tướng Việt - 3Q Auto Battle 2D</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   body {
     font-family: system-ui, -apple-system, sans-serif;
-    background: #1a1410; color: #e8dcc8; height: 100vh;
-    display: flex; flex-direction: column; overflow: hidden;
+    background: #0f0c0a;
+    color: #e8dcc8;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
-  #top-bar { background: #2a1f1a; padding: 8px 14px; display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #4a3a2a; }
-  #battlefield { flex: 1; display: flex; gap: 6px; padding: 8px; position: relative; overflow: visible; }
-  #fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
-  .side { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-  .side-label { font-size: 11px; text-align: center; color: #c9a84c; padding: 2px 0; }
-  .row { flex: 1; display: flex; gap: 4px; justify-content: center; align-items: stretch; }
-  .row.front { border-bottom: 1px dashed #4a3a2a; padding-bottom: 4px; }
-
-  .card {
-    flex: 1; max-width: 80px; background: #3a2a1a; border-radius: 6px;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-    font-size: 9px; text-align: center; padding: 3px;
-    border: 2px solid #5a4a3a; min-height: 104px; position: relative;
-    animation: breathe 3s ease-in-out infinite;
-    transition: border-color 0.2s;
+  #top-bar { background: #1a1410; padding: 10px 14px; display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #3a2a1a; z-index: 10; }
+  
+  #battlefield {
+    flex: 1;
+    display: flex;
+    position: relative;
+    background: radial-gradient(circle at center, #2a2015 0%, #0f0c0a 100%);
+    overflow: hidden;
   }
-  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
-
-  .card.quality-common { border-color: #6a5a4a; }
-  .card.quality-rare   { border-color: #4a7ac9; }
-  .card.quality-epic   { border-color: #a04ac9; }
-  .card.quality-legend { border-color: #e8b84c; }
-  .card.dead { opacity: 0.35; filter: grayscale(1); animation: none; }
-  .card.energy-full { box-shadow: 0 0 10px #ffd700aa, inset 0 0 8px #ffd70033; border-color: #ffd700; }
-
-  .card .portrait {
-    width: 100%; height: 44px; display: flex; align-items: center; justify-content: center;
-    overflow: hidden; border-radius: 4px; background: #221a14; margin-bottom: 2px;
-  }
-  .card .portrait svg { width: 100%; height: 100%; }
-  .card .name { font-weight: bold; font-size: 10px; color: #f0e6d0; line-height: 1.1; }
-  .card .role { font-size: 7px; color: #c9a84c; line-height: 1.1; }
-  .card .hp-bar { width: 100%; height: 4px; background: #1a1008; border-radius: 2px; margin-top: 3px; overflow: hidden; }
-  .card .hp-fill { height: 100%; background: #4a8; transition: width 0.3s; }
-  .card .energy-bar { width: 100%; height: 3px; background: #1a1008; border-radius: 2px; margin-top: 2px; overflow: hidden; }
-  .card .energy-fill { height: 100%; background: #e8b84c; transition: width 0.3s; }
-
-  .card.side-player.anim-attack { animation: lungeRight 0.35s ease; }
-  .card.side-enemy.anim-attack  { animation: lungeLeft 0.35s ease; }
-  @keyframes lungeRight {
-    0%,100% { transform: translateX(0) rotate(0); }
-    45% { transform: translateX(9px) rotate(-4deg); }
-  }
-  @keyframes lungeLeft {
-    0%,100% { transform: translateX(0) rotate(0); }
-    45% { transform: translateX(-9px) rotate(4deg); }
-  }
-  .card.anim-hit { animation: hitShake 0.4s ease; }
-  @keyframes hitShake {
-    0%,100% { transform: translateX(0); filter: brightness(1); }
-    15% { transform: translateX(-5px); filter: brightness(1.8) hue-rotate(-15deg); }
-    35% { transform: translateX(5px);  filter: brightness(1.4); }
-    55% { transform: translateX(-4px); filter: brightness(1.3); }
-    75% { transform: translateX(3px);  filter: brightness(1.15); }
-  }
-  .card.anim-skill { animation: castGlow 0.7s ease; }
-  @keyframes castGlow {
-    0%,100% { filter: brightness(1); }
-    50% { filter: brightness(1.5) drop-shadow(0 0 12px #ffd700); }
+  
+  /* Hiệu ứng chiến trường */
+  #battlefield::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: linear-gradient(#3a2a1a22 1px, transparent 1px), linear-gradient(90deg, #3a2a1a22 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
   }
 
-  #divider { width: 2px; background: linear-gradient(to bottom, transparent, #c9a84c, transparent); margin: 10px 0; }
-  #battle-log { background: #221a14; border: 1px solid #3a2a1a; border-radius: 8px; padding: 6px 10px; font-size: 11px; line-height: 1.5; height: 96px; overflow-y: auto; color: #b0a080; margin: 0 8px; }
+  .side { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 10px 0; z-index: 1; }
+  .row { display: flex; justify-content: space-around; align-items: flex-end; height: 120px; }
+  
+  /* Vị trí đứng của tướng */
+  .unit-container {
+    position: relative;
+    width: 90px;
+    height: 128px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  .unit-canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  
+  /* Hướng mặt */
+  .side-enemy .unit-canvas { transform: scaleX(-1); }
+  /* Trả lại hướng chữ cho UI */
+  .unit-ui {
+    position: absolute;
+    bottom: -30px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 5;
+  }
+  .unit-name {
+    font-size: 10px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 1px 2px #000, 0 0 4px #000;
+    white-space: nowrap;
+    margin-bottom: 2px;
+  }
+  .bar-bg {
+    width: 70px;
+    height: 6px;
+    background: #000;
+    border: 1px solid #444;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 1px;
+  }
+  .hp-fill { height: 100%; background: #4a8; transition: width 0.2s; }
+  .energy-fill { height: 100%; background: #e8b84c; transition: width 0.2s; }
+  .energy-bar-bg { height: 4px; }
+
+  #divider { width: 2px; background: linear-gradient(to bottom, transparent, #c9a84c88, transparent); z-index: 2; }
+  
+  #battle-log {
+    height: 80px; background: #110d0a; border-top: 1px solid #3a2a1a;
+    padding: 6px 10px; font-size: 11px; line-height: 1.5; overflow-y: auto; color: #a09070;
+    z-index: 10;
+  }
   #battle-log .highlight { color: #e8b84c; }
   #battle-log .skill { color: #ffd700; font-weight: bold; }
-  #battle-log .heal { color: #6c6; }
-  #bottom-bar { background: #2a1f1a; padding: 10px; display: flex; gap: 8px; border-top: 1px solid #4a3a2a; }
-  button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; background: #c9a84c; color: #1a1410; cursor: pointer; }
-  button:active { opacity: 0.7; }
-  button:disabled { background: #555; color: #999; }
+  
+  #bottom-bar { background: #1a1410; padding: 10px; display: flex; z-index: 10; border-top: 1px solid #3a2a1a; }
+  button { flex: 1; padding: 14px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; background: #c9a84c; color: #1a1410; cursor: pointer; }
+  button:disabled { background: #444; color: #777; }
 
-  /* ===== Hiệu ứng chiêu thức ===== */
-  .fx { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
-  .dmg-num {
-    font-size: 20px; font-weight: 900;
-    text-shadow: 0 0 4px #000, 0 0 8px #000, 0 1px 0 #000;
-    animation: floatUp 0.9s ease-out forwards; white-space: nowrap;
+  /* Hiệu ứng nộ đầy */
+  @keyframes glowPulse {
+    0% { filter: drop-shadow(0 0 2px #ffd700); }
+    50% { filter: drop-shadow(0 0 10px #ffd700); }
+    100% { filter: drop-shadow(0 0 2px #ffd700); }
+  }
+  .unit-container.energy-full .unit-canvas { animation: glowPulse 1s infinite; }
+
+  /* Sát thương bay lên */
+  .dmg-text {
+    position: absolute; font-weight: 900; font-size: 18px; color: #ff4a4a;
+    text-shadow: 0 0 4px #000, 0 0 8px #000; pointer-events: none;
+    animation: floatUp 0.8s ease-out forwards; z-index: 99;
   }
   @keyframes floatUp {
-    0% { transform: translateY(0) scale(0.7); opacity: 0; }
-    20% { transform: translateY(-10px) scale(1.25); opacity: 1; }
-    100% { transform: translateY(-42px) scale(1); opacity: 0; }
-  }
-  .fx-slash {
-    width: 70px; height: 5px;
-    background: linear-gradient(90deg, transparent, #ff2a2a, #ffb0b0, #ff2a2a, transparent);
-    border-radius: 3px;
-    animation: slashAnim 0.55s ease-out forwards;
-  }
-  @keyframes slashAnim {
-    0% { transform: rotate(-45deg) scaleX(0); opacity: 0; }
-    35% { transform: rotate(-45deg) scaleX(1.5); opacity: 1; }
-    100% { transform: rotate(-45deg) scaleX(2); opacity: 0; }
-  }
-  .fx-slash.alt { animation: slashAnimAlt 0.55s ease-out forwards; animation-delay: 0.15s; opacity: 0; }
-  @keyframes slashAnimAlt {
-    0% { transform: rotate(45deg) scaleX(0); opacity: 0; }
-    35% { transform: rotate(45deg) scaleX(1.5); opacity: 1; }
-    100% { transform: rotate(45deg) scaleX(2); opacity: 0; }
-  }
-  .fx-arrow {
-    width: 80px; height: 6px;
-    background: linear-gradient(90deg, transparent, #ff9020, #ffd060, #ff9020, transparent);
-    border-radius: 3px;
-    animation: arrowFly 0.55s ease-out forwards;
-  }
-  @keyframes arrowFly {
-    0% { transform: translateX(-40px) scaleX(0); opacity: 0; }
-    40% { transform: translateX(0) scaleX(1.3); opacity: 1; }
-    100% { transform: translateX(30px) scaleX(1); opacity: 0; }
-  }
-  .fx-shield {
-    width: 60px; height: 60px; border-radius: 50%;
-    border: 3px solid #6cf;
-    background: radial-gradient(circle, #6cf33 0%, transparent 70%);
-    animation: shieldRing 0.8s ease-out forwards;
-  }
-  @keyframes shieldRing {
-    0% { transform: scale(0.2); opacity: 0; }
-    50% { transform: scale(1.1); opacity: 1; }
-    100% { transform: scale(1.8); opacity: 0; }
-  }
-  .fx-heal {
-    width: 60px; height: 60px;
-    background: radial-gradient(circle, #6f66 0%, transparent 70%);
-    animation: healRise 0.9s ease-out forwards;
-    border-radius: 50%;
-    box-shadow: 0 0 20px #6f6;
-  }
-  @keyframes healRise {
-    0% { transform: translateY(10px) scale(0.5); opacity: 0; }
-    40% { transform: translateY(0) scale(1); opacity: 1; }
-    100% { transform: translateY(-30px) scale(1.2); opacity: 0; }
-  }
-  .fx-flame {
-    width: 60px; height: 70px;
-    background: radial-gradient(ellipse at center bottom, #ffd060 0%, #ff5a20 40%, transparent 75%);
-    animation: flameBurst 0.7s ease-out forwards;
-    border-radius: 50% 50% 40% 40%;
-  }
-  @keyframes flameBurst {
-    0% { transform: scale(0.3) translateY(10px); opacity: 0; }
-    40% { transform: scale(1.1) translateY(0); opacity: 1; }
-    100% { transform: scale(1.4) translateY(-20px); opacity: 0; }
+    0% { transform: translateY(0) scale(0.8); opacity: 0; }
+    20% { transform: translateY(-15px) scale(1.2); opacity: 1; }
+    100% { transform: translateY(-40px) scale(1); opacity: 0; }
   }
 </style>
 </head>
 <body>
 
 <div id="top-bar">
-  <span>⚔️ Danh Tướng Việt - Tự động</span>
+  <span>⚔️ Danh Tướng Việt</span>
   <span id="turn-display">Lượt: 1</span>
 </div>
 
 <div id="battlefield">
-  <div id="fx-layer"></div>
-  <div class="side">
-    <div class="side-label">PHE TA</div>
-    <div class="row front" id="player-front"></div>
-    <div class="row back" id="player-back"></div>
+  <div class="side side-player">
+    <div class="row" id="player-front"></div>
+    <div class="row" id="player-back"></div>
   </div>
   <div id="divider"></div>
-  <div class="side">
-    <div class="side-label">PHE ĐỊCH</div>
-    <div class="row front" id="enemy-front"></div>
-    <div class="row back" id="enemy-back"></div>
+  <div class="side side-enemy">
+    <div class="row" id="enemy-front"></div>
+    <div class="row" id="enemy-back"></div>
   </div>
 </div>
 
-<div id="battle-log">Nhấn "Bắt đầu" để xem trận chiến tự động.</div>
+<div id="battle-log">Nhấn "Bắt đầu" để xem trận chiến.</div>
 
 <div id="bottom-bar">
-  <button id="btn-start" onclick="startAutoBattle()">Bắt đầu trận</button>
+  <button id="btn-start" onclick="startBattle()">Bắt đầu trận</button>
 </div>
 
 <script>
-// ===== Cấu hình chân dung từng tướng =====
-// helmet: 0=headband, 1=mũ trụ nhọn, 2=mũ có cánh, 3=mũ quan văn/miện
-// weapon: spear | sword | staff | bow
-const PORTRAITS = {
-  ngo_quyen:       { skin:'#d8a86a', hair:'#1a1008', armor:'#8b1a1a', accent:'#e8b84c', helmet:1, weapon:'spear', beard:true  },
-  le_hoan:         { skin:'#d0a060', hair:'#0a0a0a', armor:'#8b6914', accent:'#e8b84c', helmet:1, weapon:'spear', beard:true  },
-  ly_thuong_kiet:  { skin:'#d8a870', hair:'#1a1008', armor:'#1a3a8b', accent:'#c9a84c', helmet:2, weapon:'sword', beard:false },
-  tran_hung_dao:   { skin:'#d0a060', hair:'#2a1a08', armor:'#1a5a1a', accent:'#c9a84c', helmet:2, weapon:'spear', beard:true  },
-  pham_ngu_lao:    { skin:'#d8a870', hair:'#0a0a0a', armor:'#2a6a2a', accent:'#e8b84c', helmet:0, weapon:'spear', beard:false },
-  tran_quang_khai: { skin:'#e0b080', hair:'#1a1008', armor:'#4a1a6a', accent:'#c9a84c', helmet:3, weapon:'staff', beard:true  },
-  le_loi:          { skin:'#d8a86a', hair:'#1a1008', armor:'#8b6a14', accent:'#e8b84c', helmet:2, weapon:'sword', beard:true  },
-  nguyen_trai:     { skin:'#e0b080', hair:'#2a1a08', armor:'#3a2a6a', accent:'#c9a84c', helmet:3, weapon:'staff', beard:true  },
-  nguyen_hue:      { skin:'#d8a870', hair:'#0a0a0a', armor:'#b81a1a', accent:'#e8b84c', helmet:1, weapon:'sword', beard:false },
-  dinh_bo_linh:    { skin:'#d8a870', hair:'#0a0a0a', armor:'#c9a84c', accent:'#8b1a1a', helmet:1, weapon:'spear', beard:false },
-  ly_cong_uan:     { skin:'#e0b080', hair:'#1a1008', armor:'#c9a84c', accent:'#1a3a8b', helmet:3, weapon:'staff', beard:true  },
-  tran_nhat_duat:  { skin:'#e0b080', hair:'#1a1008', armor:'#6a2a8a', accent:'#c9a84c', helmet:3, weapon:'staff', beard:false }
-};
-
-function helmetSvg(type, armor, accent) {
-  if (type === 0) {
-    return `<path d="M21 22 Q32 17 43 22" stroke="${accent}" stroke-width="2" fill="none"/>`;
-  }
-  if (type === 1) {
-    return `<path d="M20 22 L32 6 L44 22 Q32 18 20 22 Z" fill="${armor}" stroke="${accent}" stroke-width="0.9"/>
-            <circle cx="32" cy="10" r="1.8" fill="${accent}"/>`;
-  }
-  if (type === 2) {
-    return `<path d="M20 22 Q32 13 44 22 Q32 18 20 22 Z" fill="${armor}" stroke="${accent}" stroke-width="0.6"/>
-            <path d="M18 22 L13 16 L20 20 Z" fill="${accent}"/>
-            <path d="M46 22 L51 16 L44 20 Z" fill="${accent}"/>`;
-  }
-  if (type === 3) {
-    return `<path d="M22 20 L22 14 L26 18 L30 12 L32 16 L34 12 L38 18 L42 14 L42 20 Z"
-              fill="${accent}" stroke="${armor}" stroke-width="0.8"/>`;
-  }
-  return '';
-}
-
-function weaponSvg(type, armor, accent) {
-  if (type === 'spear') {
-    return `<line x1="52" y1="20" x2="58" y2="62" stroke="#8b6a14" stroke-width="1.8"/>
-            <polygon points="50,20 54,24 52,12" fill="#c0c0c0" stroke="#555" stroke-width="0.5"/>`;
-  }
-  if (type === 'sword') {
-    return `<line x1="52" y1="24" x2="52" y2="62" stroke="#c0c0c0" stroke-width="2.2"/>
-            <rect x="49" y="30" width="6" height="2" fill="${armor}"/>
-            <circle cx="52" cy="24" r="1.4" fill="${accent}"/>`;
-  }
-  if (type === 'staff') {
-    return `<line x1="54" y1="14" x2="54" y2="62" stroke="#5a3a1a" stroke-width="2"/>
-            <circle cx="54" cy="14" r="3" fill="${armor}" stroke="${accent}" stroke-width="0.8"/>
-            <circle cx="54" cy="14" r="1.2" fill="${accent}"/>`;
-  }
-  if (type === 'bow') {
-    return `<path d="M52 14 Q62 32 52 50" stroke="#5a3a1a" stroke-width="1.8" fill="none"/>
-            <line x1="52" y1="14" x2="52" y2="50" stroke="${accent}" stroke-width="0.7"/>`;
-  }
-  return '';
-}
-
-function makePortrait(unit) {
-  const p = PORTRAITS[unit.id] || PORTRAITS.ngo_quyen;
-  const beard = p.beard
-    ? `<path d="M24 33 Q32 41 40 33 Q38 39 32 41 Q26 39 24 33 Z" fill="${p.hair}"/>`
-    : '';
-  return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-    <rect width="64" height="64" fill="${p.accent}" opacity="0.15"/>
-    <path d="M10 64 L14 46 Q32 38 50 46 L54 64 Z" fill="${p.armor}"/>
-    <path d="M14 46 Q32 40 50 46" stroke="${p.accent}" stroke-width="1.4" fill="none"/>
-    <rect x="28" y="36" width="8" height="8" fill="${p.skin}"/>
-    <circle cx="32" cy="26" r="11" fill="${p.skin}"/>
-    <path d="M21 26 Q22 15 32 15 Q42 15 43 26 Q38 20 32 20 Q26 20 21 26 Z" fill="${p.hair}"/>
-    <circle cx="28" cy="26" r="1.3" fill="#1a1008"/>
-    <circle cx="36" cy="26" r="1.3" fill="#1a1008"/>
-    <path d="M29 32 Q32 33.4 35 32" stroke="#7a3a1a" stroke-width="0.9" fill="none"/>
-    ${beard}
-    ${helmetSvg(p.helmet, p.armor, p.accent)}
-    ${weaponSvg(p.weapon, p.armor, p.accent)}
-  </svg>`;
-}
-
-// ===== Dữ liệu 12 danh tướng, giữ nguyên từ vòng trước =====
-const ALL_GENERALS = [
-  { id: 'ngo_quyen', name: 'Ngô Quyền', era: 'Nhà Ngô', hp: 100, atk: 18, row: 'front',
-    quality: 'legend', role: 'Tiên Phong', skillType: 'damage', skillName: 'Bạch Đằng Quyết Chiến' },
-  { id: 'le_hoan', name: 'Lê Hoàn', era: 'Tiền Lê', hp: 110, atk: 16, row: 'front',
-    quality: 'epic', role: 'Thống Lĩnh', skillType: 'pierce', skillName: 'Tiên Phong Phá Trận' },
-  { id: 'ly_thuong_kiet', name: 'Lý Thường Kiệt', era: 'Nhà Lý', hp: 95, atk: 20, row: 'front',
-    quality: 'legend', role: 'Thống Lĩnh', skillType: 'pierce', skillName: 'Phạt Tống Xuyên Hàng' },
-  { id: 'tran_hung_dao', name: 'Trần Hưng Đạo', era: 'Nhà Trần', hp: 120, atk: 17, row: 'front',
-    quality: 'legend', role: 'Hộ Vệ', skillType: 'buff_def', skillName: 'Hào Khí Đông A' },
-  { id: 'pham_ngu_lao', name: 'Phạm Ngũ Lão', era: 'Nhà Trần', hp: 90, atk: 19, row: 'back',
-    quality: 'epic', role: 'Sát Thủ', skillType: 'damage', skillName: 'Đâm Giáo Diệt Địch' },
-  { id: 'tran_quang_khai', name: 'Trần Quang Khải', era: 'Nhà Trần', hp: 88, atk: 18, row: 'back',
-    quality: 'epic', role: 'Hỗ Trợ', skillType: 'heal', skillName: 'Hồi Sinh Cứu Đội' },
-  { id: 'le_loi', name: 'Lê Lợi', era: 'Lê Sơ', hp: 105, atk: 19, row: 'front',
-    quality: 'legend', role: 'Tiên Phong', skillType: 'buff_atk', skillName: 'Khởi Nghĩa Lam Sơn' },
-  { id: 'nguyen_trai', name: 'Nguyễn Trãi', era: 'Lê Sơ', hp: 80, atk: 22, row: 'back',
-    quality: 'legend', role: 'Mưu Sĩ', skillType: 'heal', skillName: 'Bình Ngô Sách' },
-  { id: 'nguyen_hue', name: 'Nguyễn Huệ', era: 'Tây Sơn', hp: 100, atk: 24, row: 'front',
-    quality: 'legend', role: 'Sát Thủ', skillType: 'double_hit', skillName: 'Thần Tốc Đại Phá' },
-  { id: 'dinh_bo_linh', name: 'Đinh Bộ Lĩnh', era: 'Nhà Đinh', hp: 105, atk: 17, row: 'front',
-    quality: 'epic', role: 'Hộ Vệ', skillType: 'buff_def', skillName: 'Cờ Lau Dẹp Loạn' },
-  { id: 'ly_cong_uan', name: 'Lý Công Uẩn', era: 'Nhà Lý', hp: 90, atk: 18, row: 'back',
-    quality: 'epic', role: 'Mưu Sĩ', skillType: 'heal', skillName: 'Chiếu Dời Đô' },
-  { id: 'tran_nhat_duat', name: 'Trần Nhật Duật', era: 'Nhà Trần', hp: 95, atk: 19, row: 'back',
-    quality: 'rare', role: 'Hỗ Trợ', skillType: 'buff_def', skillName: 'Ngoại Giao Trấn An' }
+// ==========================================
+// 1. BỘ DỮ LIỆU 36 TƯỚNG (Lịch sử Việt Nam)
+// ==========================================
+// Các trường visual: skin (da), hair (tóc), armor (giáp), accent (điểm nhấn), 
+// helmet: 0=không, 1=mũ trụ, 2=mũ cánh, 3=mũ quan văn, 4=miện vua
+// weapon: 0=giáo, 1=kiếm, 2=trượng, 3=cung
+// shape: 0=thường, 1=lực lưỡng, 2=pháp sư (choàng rộng)
+const GENERALS_DB = [
+  // 12 Tướng chính
+  { id: 'ngo_quyen', name: 'Ngô Quyền', hp: 100, atk: 18, skillType: 'damage', skillName: 'Bạch Đằng', v: {skin:'#d8a86a', hair:'#1a1008', armor:'#8b1a1a', accent:'#e8b84c', helmet:1, weapon:0, shape:0} },
+  { id: 'le_hoan', name: 'Lê Hoàn', hp: 110, atk: 16, skillType: 'pierce', skillName: 'Phá Tống', v: {skin:'#d0a060', hair:'#0a0a0a', armor:'#8b6914', accent:'#e8b84c', helmet:1, weapon:0, shape:1} },
+  { id: 'ly_thuong_kiet', name: 'Lý Thường Kiệt', hp: 95, atk: 20, skillType: 'pierce', skillName: 'Phạt Tống', v: {skin:'#d8a870', hair:'#1a1008', armor:'#1a3a8b', accent:'#c9a84c', helmet:2, weapon:1, shape:0} },
+  { id: 'tran_hung_dao', name: 'Trần Hưng Đạo', hp: 120, atk: 17, skillType: 'buff_def', skillName: 'Hào Khí Đông A', v: {skin:'#d0a060', hair:'#2a1a08', armor:'#1a5a1a', accent:'#c9a84c', helmet:2, weapon:0, shape:1} },
+  { id: 'pham_ngu_lao', name: 'Phạm Ngũ Lão', hp: 90, atk: 19, skillType: 'damage', skillName: 'Đâm Giáo', v: {skin:'#d8a870', hair:'#0a0a0a', armor:'#2a6a2a', accent:'#e8b84c', helmet:1, weapon:0, shape:0} },
+  { id: 'tran_quang_khai', name: 'Trần Quang Khải', hp: 88, atk: 18, skillType: 'heal', skillName: 'Hồi Sinh', v: {skin:'#e0b080', hair:'#1a1008', armor:'#4a1a6a', accent:'#c9a84c', helmet:3, weapon:2, shape:2} },
+  { id: 'le_loi', name: 'Lê Lợi', hp: 105, atk: 19, skillType: 'buff_atk', skillName: 'Lam Sơn', v: {skin:'#d8a86a', hair:'#1a1008', armor:'#8b6a14', accent:'#e8b84c', helmet:4, weapon:1, shape:0} },
+  { id: 'nguyen_trai', name: 'Nguyễn Trãi', hp: 80, atk: 22, skillType: 'heal', skillName: 'Bình Ngô', v: {skin:'#e0b080', hair:'#2a1a08', armor:'#3a2a6a', accent:'#c9a84c', helmet:3, weapon:2, shape:2} },
+  { id: 'nguyen_hue', name: 'Nguyễn Huệ', hp: 100, atk: 24, skillType: 'double_hit', skillName: 'Thần Tốc', v: {skin:'#d8a870', hair:'#0a0a0a', armor:'#b81a1a', accent:'#e8b84c', helmet:1, weapon:1, shape:0} },
+  { id: 'dinh_bo_linh', name: 'Đinh Bộ Lĩnh', hp: 105, atk: 17, skillType: 'buff_def', skillName: 'Cờ Lau', v: {skin:'#d8a870', hair:'#0a0a0a', armor:'#c9a84c', accent:'#8b1a1a', helmet:4, weapon:0, shape:1} },
+  { id: 'ly_cong_uan', name: 'Lý Công Uẩn', hp: 90, atk: 18, skillType: 'heal', skillName: 'Dời Đô', v: {skin:'#e0b080', hair:'#1a1008', armor:'#c9a84c', accent:'#1a3a8b', helmet:4, weapon:2, shape:2} },
+  { id: 'tran_nhat_duat', name: 'Trần Nhật Duật', hp: 95, atk: 19, skillType: 'buff_def', skillName: 'Ngoại Giao', v: {skin:'#e0b080', hair:'#1a1008', armor:'#6a2a8a', accent:'#c9a84c', helmet:3, weapon:2, shape:2} },
+  
+  // 24 Tướng mở rộng (Tự động sinh visual)
+  { id: 'phu_dong', name: 'Phù Đổng', hp: 130, atk: 25, skillType: 'damage', skillName: 'Tre Ngà', v: {skin:'#f0c090', hair:'#000', armor:'#e8b84c', accent:'#ff0000', helmet:0, weapon:0, shape:1, aura:true} },
+  { id: 'hai_ba_trung', name: 'Hai Bà Trưng', hp: 115, atk: 21, skillType: 'buff_atk', skillName: 'Khởi Nghĩa', v: {skin:'#f0c090', hair:'#000', armor:'#ffd700', accent:'#ff0000', helmet:2, weapon:1, shape:0, aura:true} },
+  { id: 'ba_trieu', name: 'Bà Triệu', hp: 110, atk: 23, skillType: 'damage', skillName: 'Voi Chiến', v: {skin:'#f0c090', hair:'#000', armor:'#c9a84c', accent:'#8b1a1a', helmet:1, weapon:0, shape:0, aura:true} },
+  { id: 'mai_thuc_loan', name: 'Mai Thúc Loan', hp: 100, atk: 18, skillType: 'heal', skillName: 'Mai Hắc Đế', v: {skin:'#a06040', hair:'#000', armor:'#2a1a08', accent:'#e8b84c', helmet:0, weapon:1, shape:1} },
+  { id: 'phung_hung', name: 'Phùng Hưng', hp: 105, atk: 19, skillType: 'buff_def', skillName: 'Bố Cái', v: {skin:'#a06040', hair:'#000', armor:'#8b1a1a', accent:'#c9a84c', helmet:1, weapon:0, shape:1} },
+  { id: 'ngo_quyen_2', name: 'Ngô Xương Ngập', hp: 90, atk: 16, skillType: 'damage', skillName: 'Tiên Phong', v: {skin:'#d8a86a', hair:'#000', armor:'#8b1a1a', accent:'#e8b84c', helmet:1, weapon:0, shape:0} },
+  { id: 'le_dai_hanh', name: 'Lê Đại Hành', hp: 115, atk: 17, skillType: 'pierce', skillName: 'Trận Bạch Đằng', v: {skin:'#d0a060', hair:'#000', armor:'#8b6914', accent:'#e8b84c', helmet:1, weapon:0, shape:1} },
+  { id: 'ly_thanh_tong', name: 'Lý Thánh Tông', hp: 100, atk: 18, skillType: 'heal', skillName: 'Thịnh Trị', v: {skin:'#e0b080', hair:'#000', armor:'#c9a84c', accent:'#1a3a8b', helmet:4, weapon:2, shape:2} },
+  { id: 'ly_nhan_tong', name: 'Lý Nhân Tông', hp: 95, atk: 17, skillType: 'buff_def', skillName: 'Phật Giáo', v: {skin:'#e0b080', hair:'#000', armor:'#c9a84c', accent:'#ffd700', helmet:4, weapon:2, shape:2} },
+  { id: 'tran_thai_tong', name: 'Trần Thái Tông', hp: 110, atk: 18, skillType: 'buff_atk', skillName: 'Quốc Tổ', v: {skin:'#d0a060', hair:'#000', armor:'#c9a84c', accent:'#1a5a1a', helmet:4, weapon:1, shape:1} },
+  { id: 'tran_thanh_tong', name: 'Trần Thánh Tông', hp: 105, atk: 19, skillType: 'heal', skillName: 'Thánh Vương', v: {skin:'#d0a060', hair:'#000', armor:'#1a5a1a', accent:'#c9a84c', helmet:3, weapon:2, shape:2} },
+  { id: 'tran_nhan_tong', name: 'Trần Nhân Tông', hp: 100, atk: 20, skillType: 'heal', skillName: 'Trúc Lâm', v: {skin:'#d0a060', hair:'#000', armor:'#ffd700', accent:'#8b6914', helmet:3, weapon:2, shape:2} },
+  { id: 'tran_quoc_toan', name: 'Trần Quốc Toản', hp: 85, atk: 22, skillType: 'damage', skillName: 'Phá Cường Địch', v: {skin:'#f0c090', hair:'#000', armor:'#8b1a1a', accent:'#e8b84c', helmet:2, weapon:1, shape:0} },
+  { id: 'tran_khanh_du', name: 'Trần Khánh Dư', hp: 95, atk: 21, skillType: 'pierce', skillName: 'Vân Đồn', v: {skin:'#d0a060', hair:'#000', armor:'#1a5a1a', accent:'#c9a84c', helmet:1, weapon:0, shape:0} },
+  { id: 'pham_su_manh', name: 'Phạm Sư Mạnh', hp: 90, atk: 18, skillType: 'heal', skillName: 'Nho Gia', v: {skin:'#e0b080', hair:'#000', armor:'#4a1a6a', accent:'#c9a84c', helmet:3, weapon:2, shape:2} },
+  { id: 'chu_van_an', name: 'Chu Văn An', hp: 85, atk: 16, skillType: 'buff_def', skillName: 'Sơn Đẩu', v: {skin:'#e0b080', hair:'#000', armor:'#1a3a8b', accent:'#c9a84c', helmet:3, weapon:2, shape:2} },
+  { id: 'ho_quy_ly', name: 'Hồ Quý Ly', hp: 105, atk: 20, skillType: 'damage', skillName: 'Cải Cách', v: {skin:'#e0b080', hair:'#000', armor:'#c9a84c', accent:'#8b1a1a', helmet:4, weapon:1, shape:0} },
+  { id: 'nguyen_bieu', name: 'Nguyễn Biểu', hp: 90, atk: 19, skillType: 'buff_atk', skillName: 'Sứ Giả', v: {skin:'#e0b080', hair:'#000', armor:'#4a1a6a', accent:'#c9a84c', helmet:3, weapon:2, shape:2} },
+  { id: 'le_lai', name: 'Lê Lai', hp: 110, atk: 18, skillType: 'buff_def', skillName: 'Cứu Chúa', v: {skin:'#d8a86a', hair:'#000', armor:'#8b6a14', accent:'#e8b84c', helmet:1, weapon:0, shape:1} },
+  { id: 'nguyen_xa', name: 'Nguyễn Xí', hp: 95, atk: 21, skillType: 'damage', skillName: 'Khai Quốc', v: {skin:'#d8a86a', hair:'#000', armor:'#8b6a14', accent:'#e8b84c', helmet:1, weapon:1, shape:0} },
+  { id: 'le_thanh_tong', name: 'Lê Thánh Tông', hp: 120, atk: 22, skillType: 'buff_atk', skillName: 'Hồng Đức', v: {skin:'#d8a86a', hair:'#000', armor:'#c9a84c', accent:'#8b6a14', helmet:4, weapon:1, shape:1} },
+  { id: 'nguyen_hoang', name: 'Nguyễn Hoàng', hp: 100, atk: 19, skillType: 'heal', skillName: 'Tiên Chúa', v: {skin:'#e0b080', hair:'#000', armor:'#4a1a6a', accent:'#c9a84c', helmet:4, weapon:2, shape:2} },
+  { id: 'quang_trung', name: 'Quang Trung', hp: 115, atk: 26, skillType: 'double_hit', skillName: 'Ngọc Hồi', v: {skin:'#d8a870', hair:'#000', armor:'#b81a1a', accent:'#e8b84c', helmet:4, weapon:1, shape:1} },
+  { id: 'nguyen_nhac', name: 'Nguyễn Nhạc', hp: 110, atk: 20, skillType: 'buff_def', skillName: 'Tây Sơn', v: {skin:'#d8a870', hair:'#000', armor:'#b81a1a', accent:'#e8b84c', helmet:4, weapon:0, shape:1} },
+  { id: 'nguyen_lu', name: 'Nguyễn Lữ', hp: 95, atk: 18, skillType: 'heal', skillName: 'Đông Định', v: {skin:'#d8a870', hair:'#000', armor:'#b81a1a', accent:'#e8b84c', helmet:3, weapon:2, shape:2} }
 ];
 
-// ===== Trạng thái =====
+// ==========================================
+// 2. HERO SPRITE RENDERER (Vẽ Model 2D)
+// ==========================================
+class HeroSpriteRenderer {
+  constructor() {
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = 128;
+    this.canvas.height = 128;
+    this.ctx = this.canvas.getContext('2d');
+    this.ctx.imageSmoothingEnabled = false;
+  }
+
+  // Hàm vẽ chính, trả về canvas chứa sprite
+  draw(config, state, time) {
+    this.ctx.clearRect(0, 0, 128, 128);
+    
+    // 1. Tính toán Animation Offset
+    let offsetY = 0;
+    let offsetX = 0;
+    let scale = 1;
+    let glow = false;
+
+    if (state === 'idle') {
+      offsetY = Math.sin(time / 300) * 2; // Nhún nhẹ
+    } else if (state === 'attack') {
+      offsetX = 15; // Lao tới
+      offsetY = -5;
+    } else if (state === 'hit') {
+      offsetX = (Math.random() - 0.5) * 8; // Rung lắc
+    } else if (state === 'rage') {
+      glow = true;
+      offsetY = Math.sin(time / 100) * 3;
+      scale = 1.1;
+    }
+
+    this.ctx.save();
+    // Dịch chuyển đến tâm dưới (chân nhân vật)
+    this.ctx.translate(64 + offsetX, 110 + offsetY);
+    this.ctx.scale(scale, scale);
+
+    // 2. Vẽ Bóng đổ
+    this.ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    this.ctx.beginPath();
+    this.ctx.ellipse(0, 2, 25, 8, 0, 0, Math.PI * 2);
+    this.ctx.fill();
+
+    // 3. Vẽ Hào quang (nếu có)
+    if (config.v.aura || glow) {
+      let grad = this.ctx.createRadialGradient(0, -40, 10, 0, -40, 60);
+      grad.addColorStop(0, config.v.accent + '88');
+      grad.addColorStop(1, 'transparent');
+      this.ctx.fillStyle = grad;
+      this.ctx.beginPath();
+      this.ctx.arc(0, -40, 60, 0, Math.PI * 2);
+      this.ctx.fill();
+    }
+
+    // 4. Vẽ Áo choàng (nếu shape=2)
+    if (config.v.shape === 2) {
+      this.ctx.fillStyle = config.v.armor;
+      this.ctx.beginPath();
+      this.ctx.moveTo(-15, -70);
+      this.ctx.lineTo(-35, 0);
+      this.ctx.lineTo(35, 0);
+      this.ctx.lineTo(15, -70);
+      this.ctx.fill();
+    }
+
+    // 5. Vẽ Chân
+    this.ctx.fillStyle = '#222'; // Quần
+    if (config.v.shape === 1) {
+      // Chân hình chữ A (lực lưỡng)
+      this.ctx.fillRect(-15, -25, 10, 25);
+      this.ctx.fillRect(5, -25, 10, 25);
+    } else {
+      // Chân đứng thẳng
+      this.ctx.fillRect(-12, -30, 10, 30);
+      this.ctx.fillRect(2, -30, 10, 30);
+    }
+
+    // 6. Vẽ Thân/Giáp
+    this.ctx.fillStyle = config.v.armor;
+    if (config.v.shape === 1) {
+      // Thân hình chữ nhật (lực lưỡng)
+      this.ctx.fillRect(-20, -70, 40, 45);
+      // Giáp ngực
+      this.ctx.fillStyle = config.v.accent;
+      this.ctx.fillRect(-10, -65, 20, 15);
+    } else if (config.v.shape === 2) {
+      // Thân pháp sư
+      this.ctx.fillRect(-15, -70, 30, 45);
+    } else {
+      // Thân thường
+      this.ctx.fillRect(-16, -70, 32, 40);
+    }
+
+    // Đai lưng
+    this.ctx.fillStyle = config.v.accent;
+    this.ctx.fillRect(-16, -32, 32, 6);
+
+    // 7. Vẽ Đầu & Tóc
+    const headY = -85;
+    this.ctx.fillStyle = config.v.skin;
+    this.ctx.fillRect(-12, headY, 24, 24); // Mặt
+
+    // Tóc
+    this.ctx.fillStyle = config.v.hair;
+    this.ctx.fillRect(-14, headY - 5, 28, 10); // Tóc mái
+    this.ctx.fillRect(-14, headY - 5, 6, 25);  // Tóc mai trái
+    this.ctx.fillRect(8, headY - 5, 6, 25);   // Tóc mai phải
+
+    // Mắt (điểm nhấn)
+    this.ctx.fillStyle = '#fff';
+    this.ctx.fillRect(-6, headY + 8, 4, 3);
+    this.ctx.fillRect(2, headY + 8, 4, 3);
+    this.ctx.fillStyle = '#000';
+    this.ctx.fillRect(-5, headY + 9, 2, 2);
+    this.ctx.fillRect(3, headY + 9, 2, 2);
+
+    // 8. Vẽ Mũ / Khôi
+    this.ctx.fillStyle = config.v.armor;
+    this.ctx.strokeStyle = config.v.accent;
+    this.ctx.lineWidth = 2;
+    if (config.v.helmet === 1) {
+      // Mũ trụ nhọn
+      this.ctx.beginPath();
+      this.ctx.moveTo(-14, headY - 2);
+      this.ctx.lineTo(0, headY - 20);
+      this.ctx.lineTo(14, headY - 2);
+      this.ctx.fill(); this.ctx.stroke();
+    } else if (config.v.helmet === 2) {
+      // Mũ cánh
+      this.ctx.beginPath();
+      this.ctx.moveTo(-14, headY);
+      this.ctx.lineTo(-24, headY - 8);
+      this.ctx.lineTo(-14, headY - 10);
+      this.ctx.moveTo(14, headY);
+      this.ctx.lineTo(24, headY - 8);
+      this.ctx.lineTo(14, headY - 10);
+      this.ctx.stroke();
+      this.ctx.fillRect(-14, headY - 10, 28, 10);
+    } else if (config.v.helmet === 3) {
+      // Mũ quan văn
+      this.ctx.fillRect(-16, headY - 12, 32, 12);
+      this.ctx.fillStyle = config.v.accent;
+      this.ctx.fillRect(-4, headY - 18, 8, 6);
+    } else if (config.v.helmet === 4) {
+      // Miện vua
+      this.ctx.fillRect(-14, headY - 10, 28, 10);
+      this.ctx.beginPath();
+      this.ctx.arc(0, headY - 15, 6, 0, Math.PI * 2);
+      this.ctx.fill(); this.ctx.stroke();
+    }
+
+    // 9. Vẽ Vũ khí (Tay cầm)
+    this.ctx.save();
+    this.ctx.translate(15, -50); // Vị trí tay phải
+    
+    if (config.v.weapon === 0) {
+      // Giáo
+      this.ctx.fillStyle = '#8b6a14';
+      this.ctx.fillRect(0, -40, 4, 80); // Cán
+      this.ctx.fillStyle = '#ccc';
+      this.ctx.beginPath();
+      this.ctx.moveTo(-4, -40);
+      this.ctx.lineTo(2, -60);
+      this.ctx.lineTo(8, -40);
+      this.ctx.fill();
+    } else if (config.v.weapon === 1) {
+      // Kiếm
+      this.ctx.fillStyle = '#ccc';
+      this.ctx.fillRect(-2, -60, 6, 70); // Lưỡi
+      this.ctx.fillStyle = config.v.accent;
+      this.ctx.fillRect(-6, -10, 14, 4); // Chắn
+    } else if (config.v.weapon === 2) {
+      // Trượng
+      this.ctx.fillStyle = '#5a3a1a';
+      this.ctx.fillRect(0, -50, 4, 80); // Cán
+      this.ctx.fillStyle = config.v.accent;
+      this.ctx.beginPath();
+      this.ctx.arc(2, -50, 8, 0, Math.PI * 2);
+      this.ctx.fill();
+    } else if (config.v.weapon === 3) {
+      // Cung
+      this.ctx.strokeStyle = '#8b6a14';
+      this.ctx.lineWidth = 3;
+      this.ctx.beginPath();
+      this.ctx.arc(-10, -30, 25, -Math.PI/2, Math.PI/2);
+      this.ctx.stroke();
+    }
+    this.ctx.restore();
+
+    this.ctx.restore();
+
+    // Xử lý đảo ngược nếu là địch
+    if (config.side === 'enemy') {
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = 128; tempCanvas.height = 128;
+      const tCtx = tempCanvas.getContext('2d');
+      tCtx.imageSmoothingEnabled = false;
+      tCtx.translate(128, 0);
+      tCtx.scale(-1, 1);
+      tCtx.drawImage(this.canvas, 0, 0);
+      return tempCanvas;
+    }
+
+    return this.canvas;
+  }
+}
+
+// Khởi tạo instance toàn cục
+const renderer = new HeroSpriteRenderer();
+</script>
+ <script>
+// ==========================================
+// 3. TRẠNG THÁI TRẬN ĐẤU & DOM
+// ==========================================
 let playerTeam = [];
 let enemyTeam = [];
 let turn = 1;
 let battleActive = false;
+let lastTime = performance.now();
 
-function buildUnit(id) {
-  const base = ALL_GENERALS.find(g => g.id === id);
-  return { ...base, maxHp: base.hp, hp: base.hp, alive: true, energy: 0 };
+function buildUnit(id, side) {
+  const base = GENERALS_DB.find(g => g.id === id);
+  return { 
+    ...base, 
+    side: side,
+    maxHp: base.hp, 
+    hp: base.hp, 
+    alive: true, 
+    energy: 0,
+    state: 'idle', // idle, attack, hit, rage
+    stateTimer: 0,
+    elContainer: null,
+    elCanvas: null,
+    elHp: null,
+    elEnergy: null
+  };
 }
 
 function initTeams() {
-  const playerPicks = ['ngo_quyen', 'tran_hung_dao', 'le_loi',
-                       'pham_ngu_lao', 'nguyen_trai', 'ly_cong_uan'];
-  const enemyPicks  = ['le_hoan', 'ly_thuong_kiet', 'nguyen_hue',
-                       'tran_quang_khai', 'dinh_bo_linh', 'tran_nhat_duat'];
-  playerTeam = playerPicks.map(buildUnit);
-  enemyTeam  = enemyPicks.map(buildUnit);
+  const pIds = ['ngo_quyen', 'tran_hung_dao', 'le_loi', 'pham_ngu_lao', 'nguyen_trai', 'ly_cong_uan'];
+  const eIds = ['le_hoan', 'ly_thuong_kiet', 'nguyen_hue', 'tran_quang_khai', 'dinh_bo_linh', 'tran_nhat_duat'];
+  
+  playerTeam = pIds.map(id => buildUnit(id, 'player'));
+  enemyTeam = eIds.map(id => buildUnit(id, 'enemy'));
 }
 
-// ===== Render =====
-function renderCard(unit, side) {
-  const hpPct = Math.max(0, (unit.hp / unit.maxHp) * 100);
-  const enPct = Math.min(100, (unit.energy / 4) * 100);
-  const deadClass = unit.alive ? '' : ' dead';
-  const fullClass = (unit.alive && unit.energy >= 4) ? ' energy-full' : '';
-  return `<div class="card side-${side} quality-${unit.quality}${deadClass}${fullClass}"
-               data-uid="${unit.id}" data-side="${side}">
-    <div class="portrait">${makePortrait(unit)}</div>
-    <div class="name">${unit.alive ? unit.name : '☠'}</div>
-    <div class="role">${unit.role}</div>
-    <div class="hp-bar"><div class="hp-fill" style="width:${hpPct}%"></div></div>
-    <div class="energy-bar"><div class="energy-fill" style="width:${enPct}%"></div></div>
-  </div>`;
+// Tạo DOM cho từng tướng
+function createUnitDOM() {
+  const pFront = document.getElementById('player-front');
+  const pBack = document.getElementById('player-back');
+  const eFront = document.getElementById('enemy-front');
+  const eBack = document.getElementById('enemy-back');
+  
+  pFront.innerHTML = ''; pBack.innerHTML = '';
+  eFront.innerHTML = ''; eBack.innerHTML = '';
+
+  function makeUnitEl(unit) {
+    const div = document.createElement('div');
+    div.className = 'unit-container';
+    div.id = `unit-${unit.side}-${unit.id}`;
+    
+    const canvas = document.createElement('canvas');
+    canvas.className = 'unit-canvas';
+    canvas.width = 128; canvas.height = 128;
+    
+    const ui = document.createElement('div');
+    ui.className = 'unit-ui';
+    ui.innerHTML = `
+      <div class="unit-name">${unit.name}</div>
+      <div class="bar-bg"><div class="hp-fill"></div></div>
+      <div class="bar-bg energy-bar-bg"><div class="energy-fill"></div></div>
+    `;
+    
+    div.appendChild(canvas);
+    div.appendChild(ui);
+    
+    unit.elContainer = div;
+    unit.elCanvas = canvas;
+    unit.elHp = ui.querySelector('.hp-fill');
+    unit.elEnergy = ui.querySelector('.energy-fill');
+    
+    return div;
+  }
+
+  // Phân bổ 3 trước 3 sau
+  playerTeam.forEach((u, i) => {
+    if (i < 3) pFront.appendChild(makeUnitEl(u));
+    else pBack.appendChild(makeUnitEl(u));
+  });
+  enemyTeam.forEach((u, i) => {
+    if (i < 3) eFront.appendChild(makeUnitEl(u));
+    else eBack.appendChild(makeUnitEl(u));
+  });
 }
 
-function renderRow(team, side, rowType) {
-  return team.filter(u => u.row === rowType)
-             .map(u => renderCard(u, side))
-             .join('');
+function updateUI() {
+  const allUnits = [...playerTeam, ...enemyTeam];
+  allUnits.forEach(u => {
+    if (!u.elContainer) return;
+    
+    const hpPct = Math.max(0, (u.hp / u.maxHp) * 100);
+    const enPct = Math.min(100, (u.energy / 4) * 100);
+    
+    u.elHp.style.width = hpPct + '%';
+    u.elEnergy.style.width = enPct + '%';
+    
+    if (u.energy >= 4 && u.alive) {
+      u.elContainer.classList.add('energy-full');
+    } else {
+      u.elContainer.classList.remove('energy-full');
+    }
+    
+    if (!u.alive) {
+      u.elCanvas.style.opacity = '0.3';
+      u.elCanvas.style.filter = 'grayscale(1)';
+    }
+  });
 }
 
-function renderAll() {
-  document.getElementById('player-front').innerHTML = renderRow(playerTeam, 'player', 'front');
-  document.getElementById('player-back').innerHTML  = renderRow(playerTeam, 'player', 'back');
-  document.getElementById('enemy-front').innerHTML  = renderRow(enemyTeam, 'enemy', 'front');
-  document.getElementById('enemy-back').innerHTML   = renderRow(enemyTeam, 'enemy', 'back');
-  document.getElementById('turn-display').textContent = `Lượt: ${turn}`;
+// Vòng lặp render Animation
+function renderLoop(time) {
+  if (time - lastTime > 30) { // Giới hạn ~30fps cho mượt
+    const allUnits = [...playerTeam, ...enemyTeam];
+    allUnits.forEach(u => {
+      if (!u.elCanvas) return;
+      
+      // Xử lý thời gian state
+      if (u.stateTimer > 0) {
+        u.stateTimer -= 30;
+        if (u.stateTimer <= 0) u.state = 'idle';
+      }
+      
+      const spriteCanvas = renderer.draw(u, u.state, time);
+      const ctx = u.elCanvas.getContext('2d');
+      ctx.clearRect(0, 0, 128, 128);
+      ctx.drawImage(spriteCanvas, 0, 0);
+    });
+    lastTime = time;
+  }
+  requestAnimationFrame(renderLoop);
 }
-// ===== Log =====
+
+// ==========================================
+// 4. LOGIC CHIẾN ĐẤU (100% Danh Tướng 3Q)
+// ==========================================
 function log(msg) {
   const el = document.getElementById('battle-log');
   el.innerHTML += `<div>${msg}</div>`;
   el.scrollTop = el.scrollHeight;
 }
 
-// ===== Chọn mục tiêu =====
 function pickTarget(team) {
-  const front = team.filter(u => u.alive && u.row === 'front');
+  // Ưu tiên đánh hàng trước (index 0,1,2)
+  const front = team.filter(u => u.alive).slice(0, 3);
   if (front.length > 0) return front[0];
-  const back = team.filter(u => u.alive && u.row === 'back');
+  const back = team.filter(u => u.alive).slice(3);
   return back.length > 0 ? back[0] : null;
 }
+
 function pickLowestAlly(team) {
   const alive = team.filter(u => u.alive);
   if (alive.length === 0) return null;
   return alive.reduce((a, b) => (a.hp / a.maxHp < b.hp / b.maxHp ? a : b));
 }
 
-// ===== Tiện ích vị trí + FX =====
-function localPos(el) {
-  const b = document.getElementById('battlefield').getBoundingClientRect();
-  const r = el.getBoundingClientRect();
-  return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 };
+function showDmg(unit, text, color) {
+  if (!unit.elContainer) return;
+  const dmg = document.createElement('div');
+  dmg.className = 'dmg-text';
+  dmg.style.color = color;
+  dmg.textContent = text;
+  dmg.style.left = '50%';
+  dmg.style.top = '20%';
+  dmg.style.transform = 'translateX(-50%)';
+  unit.elContainer.appendChild(dmg);
+  setTimeout(() => dmg.remove(), 800);
 }
 
-function spawnFx(x, y, html, ms) {
-  const layer = document.getElementById('fx-layer');
-  const fx = document.createElement('div');
-  fx.className = 'fx';
-  fx.style.left = x + 'px';
-  fx.style.top  = y + 'px';
-  fx.innerHTML = html;
-  layer.appendChild(fx);
-  setTimeout(() => fx.remove(), ms);
+function setState(unit, state, duration) {
+  unit.state = state;
+  unit.stateTimer = duration;
 }
 
-function flashAnim(uid, side, cls, ms) {
-  const el = document.querySelector(`.card[data-uid="${uid}"][data-side="${side}"]`);
-  if (!el) return;
-  el.classList.add(cls);
-  setTimeout(() => el.classList.remove(cls), ms);
-}
-
-function getCardEl(uid, side) {
-  return document.querySelector(`.card[data-uid="${uid}"][data-side="${side}"]`);
-}
-
-function spawnFloatText(target, side, text, color) {
-  const el = getCardEl(target.id, side);
-  if (!el) return;
-  const pos = localPos(el);
-  spawnFx(pos.x, pos.y - 8,
-    `<div class="dmg-num" style="color:${color}">${text}</div>`, 900);
-}
-
-function spawnSkillFx(target, side, type) {
-  const el = getCardEl(target.id, side);
-  if (!el) return;
-  const pos = localPos(el);
-  if (type === 'damage') {
-    spawnFx(pos.x, pos.y, `<div class="fx-slash"></div>`, 600);
-    spawnFx(pos.x, pos.y, `<div class="fx-slash alt"></div>`, 700);
-  } else if (type === 'pierce') {
-    spawnFx(pos.x, pos.y, `<div class="fx-arrow"></div>`, 600);
-  } else if (type === 'shield') {
-    spawnFx(pos.x, pos.y, `<div class="fx-shield"></div>`, 900);
-  } else if (type === 'heal') {
-    spawnFx(pos.x, pos.y, `<div class="fx-heal"></div>`, 950);
-  } else if (type === 'flame') {
-    spawnFx(pos.x, pos.y, `<div class="fx-flame"></div>`, 750);
-  } else if (type === 'double') {
-    spawnFx(pos.x, pos.y, `<div class="fx-slash"></div>`, 600);
-    setTimeout(() => spawnFx(pos.x, pos.y, `<div class="fx-slash"></div>`, 600), 180);
-  }
-}
-
-// ===== Thực thi chiêu nộ =====
-function executeSkill(unit, ownTeam, enemyTeam, casterSide) {
-  const targetSide = casterSide === 'player' ? 'enemy' : 'player';
+function executeSkill(unit, ownTeam, enemyTeam) {
   const target = pickTarget(enemyTeam);
   if (!target) return;
 
-  switch (unit.skillType) {
-    case 'damage': {
-      const dmg = Math.floor(unit.atk * 2.2 + Math.random() * 10);
-      target.hp -= dmg;
-      spawnSkillFx(target, targetSide, 'damage');
-      spawnFloatText(target, targetSide, '-' + dmg, '#ff5a5a');
-      log(`<span class="skill">⚡ ${unit.name} tung "${unit.skillName}"!</span> Gây ${dmg} sát thương lên ${target.name}.`);
-      if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
-      break;
-    }
-    case 'pierce': {
-      const backAlive = enemyTeam.filter(u => u.alive && u.row === 'back');
-      const pt = backAlive.length > 0 ? backAlive[0] : target;
-      const ptSide = casterSide === 'player' ? 'enemy' : 'player';
-      const dmg = Math.floor(unit.atk * 1.8 + Math.random() * 8);
-      pt.hp -= dmg;
-      spawnSkillFx(pt, ptSide, 'pierce');
-      spawnFloatText(pt, ptSide, '-' + dmg, '#ff9020');
-      log(`<span class="skill">⚡ ${unit.name} tung "${unit.skillName}"!</span> Xuyên hàng, gây ${dmg} sát thương lên ${pt.name}.`);
-      if (pt.hp <= 0) { pt.hp = 0; pt.alive = false; log(`${pt.name} đã bị hạ!`); }
-      break;
-    }
-    case 'buff_def': {
-      const ally = pickLowestAlly(ownTeam);
-      if (ally) {
-        const healAmt = Math.floor(ally.maxHp * 0.25);
-        ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
-        spawnSkillFx(ally, casterSide, 'shield');
-        spawnFloatText(ally, casterSide, '+' + healAmt, '#6cf');
-        log(`<span class="skill">🛡️ ${unit.name} tung "${unit.skillName}"!</span> Hồi ${healAmt} máu cho ${ally.name}.`);
-      }
-      break;
-    }
-    case 'heal': {
-      const ally = pickLowestAlly(ownTeam);
-      if (ally) {
-        const healAmt = Math.floor(ally.maxHp * 0.3);
-        ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
-        spawnSkillFx(ally, casterSide, 'heal');
-        spawnFloatText(ally, casterSide, '+' + healAmt, '#6c6');
-        log(`<span class="skill">💚 ${unit.name} tung "${unit.skillName}"!</span> Hồi ${healAmt} máu cho ${ally.name}.`);
-      }
-      break;
-    }
-    case 'buff_atk': {
-      ownTeam.forEach(u => { if (u.alive) u.atk += 3; });
-      spawnSkillFx(unit, casterSide, 'flame');
-      log(`<span class="skill">🔥 ${unit.name} tung "${unit.skillName}"!</span> Tăng 3 công cho toàn đội.`);
-      break;
-    }
-    case 'double_hit': {
-      for (let i = 0; i < 2; i++) {
-        const t = pickTarget(enemyTeam);
-        if (!t) break;
-        const dmg = Math.floor(unit.atk * 1.2 + Math.random() * 6);
-        t.hp -= dmg;
-        spawnSkillFx(t, targetSide, 'double');
-        spawnFloatText(t, targetSide, '-' + dmg, '#ff5a5a');
-        log(`<span class="skill">⚡ ${unit.name} tung "${unit.skillName}" (đòn ${i + 1})!</span> Gây ${dmg} sát thương lên ${t.name}.`);
-        if (t.hp <= 0) { t.hp = 0; t.alive = false; log(`${t.name} đã bị hạ!`); break; }
-      }
-      break;
-    }
-  }
-}
-
-// ===== Một lượt hành động =====
-function unitAct(unit, ownTeam, enemyTeam, side, done) {
-  if (!unit.alive || !battleActive) { done && done(); return; }
-
-  const isSkill = unit.energy >= 4;
-  const animCls = isSkill ? 'anim-skill' : 'anim-attack';
-  flashAnim(unit.id, side, animCls, 500);
+  setState(unit, 'rage', 1000);
+  log(`<span class="skill">⚡ ${unit.name} tung "${unit.skillName}"!</span>`);
 
   setTimeout(() => {
-    if (!battleActive) { done && done(); return; }
+    switch (unit.skillType) {
+      case 'damage': {
+        const dmg = Math.floor(unit.atk * 2.2 + Math.random() * 10);
+        target.hp -= dmg;
+        setState(target, 'hit', 400);
+        showDmg(target, '-' + dmg, '#ff5a5a');
+        log(`Gây ${dmg} sát thương lên ${target.name}.`);
+        break;
+      }
+      case 'pierce': {
+        const backAlive = enemyTeam.filter(u => u.alive && u.hp > 0).slice(3);
+        const pt = backAlive.length > 0 ? backAlive[0] : target;
+        const dmg = Math.floor(unit.atk * 1.8 + Math.random() * 8);
+        pt.hp -= dmg;
+        setState(pt, 'hit', 400);
+        showDmg(pt, '-' + dmg, '#ff9020');
+        log(`Xuyên hàng, gây ${dmg} sát thương lên ${pt.name}.`);
+        break;
+      }
+      case 'buff_def': {
+        const ally = pickLowestAlly(ownTeam);
+        if (ally) {
+          const amt = Math.floor(ally.maxHp * 0.25);
+          ally.hp = Math.min(ally.maxHp, ally.hp + amt);
+          showDmg(ally, '+' + amt, '#6cf');
+          log(`Hồi ${amt} máu cho ${ally.name}.`);
+        }
+        break;
+      }
+      case 'heal': {
+        const ally = pickLowestAlly(ownTeam);
+        if (ally) {
+          const amt = Math.floor(ally.maxHp * 0.3);
+          ally.hp = Math.min(ally.maxHp, ally.hp + amt);
+          showDmg(ally, '+' + amt, '#6c6');
+          log(`Hồi ${amt} máu cho ${ally.name}.`);
+        }
+        break;
+      }
+      case 'buff_atk': {
+        ownTeam.forEach(u => { if (u.alive) u.atk += 3; });
+        log(`Tăng 3 công cho toàn đội.`);
+        break;
+      }
+      case 'double_hit': {
+        for (let i = 0; i < 2; i++) {
+          const t = pickTarget(enemyTeam);
+          if (!t) break;
+          const dmg = Math.floor(unit.atk * 1.2 + Math.random() * 6);
+          t.hp -= dmg;
+          setState(t, 'hit', 400);
+          showDmg(t, '-' + dmg, '#ff5a5a');
+          log(`(Đòn ${i+1}) Gây ${dmg} sát thương lên ${t.name}.`);
+          if (t.hp <= 0) { t.hp = 0; t.alive = false; break; }
+        }
+        break;
+      }
+    }
+    
+    // Kiểm tra chết
+    if (target.hp <= 0) {
+      target.hp = 0;
+      target.alive = false;
+      log(`${target.name} đã bị hạ!`);
+    }
+    updateUI();
+  }, 500);
+}
 
-    if (isSkill) {
-      unit.energy = 0;
-      executeSkill(unit, ownTeam, enemyTeam, side);
-    } else {
-      const targetSide = side === 'player' ? 'enemy' : 'player';
+function unitAct(unit, ownTeam, enemyTeam, callback) {
+  if (!unit.alive || !battleActive) { callback(); return; }
+
+  const isSkill = unit.energy >= 4;
+
+  if (isSkill) {
+    unit.energy = 0;
+    executeSkill(unit, ownTeam, enemyTeam);
+    updateUI();
+    setTimeout(callback, 1200); // Đợi animation chiêu
+  } else {
+    // Đánh thường
+    setState(unit, 'attack', 400);
+    
+    setTimeout(() => {
       const target = pickTarget(enemyTeam);
-      if (!target) { done && done(); return; }
+      if (!target) { callback(); return; }
+      
       const dmg = unit.atk + Math.floor(Math.random() * 6);
       target.hp -= dmg;
       unit.energy = Math.min(4, unit.energy + 2);
+      
+      setState(target, 'hit', 400);
+      showDmg(target, '-' + dmg, '#ff5a5a');
       log(`${unit.name} đánh ${target.name}, ${dmg} sát thương. (+2 nộ)`);
-      if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
-
-      renderAll();
-      flashAnim(target.id, targetSide, 'anim-hit', 400);
-      spawnFloatText(target, targetSide, '-' + dmg, '#ff5a5a');
-      spawnSkillFx(target, targetSide, 'damage');
-
-      setTimeout(() => { renderAll(); done && done(); }, 200);
-      return;
-    }
-
-    renderAll();
-    setTimeout(() => { renderAll(); done && done(); }, 200);
-  }, 300);
+      
+      if (target.hp <= 0) {
+        target.hp = 0;
+        target.alive = false;
+        log(`${target.name} đã bị hạ!`);
+      }
+      updateUI();
+      setTimeout(callback, 500);
+    }, 200);
+  }
 }
 
-// ===== Kiểm tra kết thúc =====
 function checkEnd() {
   const pAlive = playerTeam.filter(u => u.alive).length;
   const eAlive = enemyTeam.filter(u => u.alive).length;
   if (eAlive === 0) {
     battleActive = false;
     log('🏆 <span class="highlight">CHIẾN THẮNG!</span>');
-    const btn = document.getElementById('btn-start');
-    btn.disabled = false; btn.textContent = 'Chơi lại';
+    document.getElementById('btn-start').disabled = false;
+    document.getElementById('btn-start').textContent = 'Chơi lại';
     return true;
   }
   if (pAlive === 0) {
     battleActive = false;
     log('💀 <span class="highlight">THẤT BẠI...</span>');
-    const btn = document.getElementById('btn-start');
-    btn.disabled = false; btn.textContent = 'Chơi lại';
+    document.getElementById('btn-start').disabled = false;
+    document.getElementById('btn-start').textContent = 'Chơi lại';
     return true;
   }
   return false;
 }
 
-// ===== Vòng lặp tự động (hàng đợi tuần tự) =====
+// Vòng lặp trận đấu
 function runAutoBattle() {
   if (!battleActive) return;
 
-  const players = playerTeam.filter(u => u.alive);
-  const enemies = enemyTeam.filter(u => u.alive);
-  const maxLen  = Math.max(players.length, enemies.length);
+  const pAlive = playerTeam.filter(u => u.alive);
+  const eAlive = enemyTeam.filter(u => u.alive);
+  const maxLen = Math.max(pAlive.length, eAlive.length);
+  
   const queue = [];
   for (let i = 0; i < maxLen; i++) {
-    if (players[i]) queue.push({ u: players[i], own: playerTeam, foe: enemyTeam, side: 'player' });
-    if (enemies[i]) queue.push({ u: enemies[i], own: enemyTeam, foe: playerTeam, side: 'enemy' });
+    if (pAlive[i]) queue.push({ u: pAlive[i], own: playerTeam, foe: enemyTeam });
+    if (eAlive[i]) queue.push({ u: eAlive[i], own: enemyTeam, foe: playerTeam });
   }
 
   let idx = 0;
   function next() {
     if (!battleActive) return;
     if (checkEnd()) return;
+    
     while (idx < queue.length && !queue[idx].u.alive) idx++;
+    
     if (idx >= queue.length) {
       turn++;
-      renderAll();
-      if (battleActive) setTimeout(runAutoBattle, 400);
+      document.getElementById('turn-display').textContent = `Lượt: ${turn}`;
+      setTimeout(runAutoBattle, 500);
       return;
     }
+    
     const item = queue[idx++];
-    unitAct(item.u, item.own, item.foe, item.side, next);
+    unitAct(item.u, item.own, item.foe, next);
   }
   next();
 }
 
-// ===== Bắt đầu =====
-function startAutoBattle() {
+function startBattle() {
   initTeams();
+  createUnitDOM();
   turn = 1;
   battleActive = true;
+  document.getElementById('turn-display').textContent = `Lượt: ${turn}`;
   document.getElementById('battle-log').innerHTML = '';
   document.getElementById('btn-start').disabled = true;
   document.getElementById('btn-start').textContent = 'Đang diễn ra...';
+  
   log('⚔️ Trận chiến tự động 6v6 bắt đầu!');
-  renderAll();
+  updateUI();
   runAutoBattle();
 }
 
-// Khởi tạo hiển thị
+// Khởi tạo lần đầu
 initTeams();
-renderAll();
+createUnitDOM();
+updateUI();
+requestAnimationFrame(renderLoop);
 </script>
 </body>
 </html>
