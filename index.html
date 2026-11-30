@@ -3,130 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Danh Tướng Việt - 6v6</title>
+<title>Danh Tướng Việt - Học hỏi 3Q</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: system-ui, -apple-system, sans-serif;
-    background: #1a1410;
-    color: #e8dcc8;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    background: #1a1410; color: #e8dcc8; height: 100vh;
+    display: flex; flex-direction: column; overflow: hidden;
   }
-  #top-bar {
-    background: #2a1f1a;
-    padding: 8px 14px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    border-bottom: 1px solid #4a3a2a;
-  }
-  #battlefield {
-    flex: 1;
-    display: flex;
-    gap: 6px;
-    padding: 8px;
-    overflow: hidden;
-  }
-  .side {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .side-label {
-    font-size: 11px;
-    text-align: center;
-    color: #c9a84c;
-    padding: 2px 0;
-  }
-  .row {
-    flex: 1;
-    display: flex;
-    gap: 4px;
-    justify-content: center;
-    align-items: stretch;
-  }
+  #top-bar { background: #2a1f1a; padding: 8px 14px; display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #4a3a2a; }
+  #battlefield { flex: 1; display: flex; gap: 6px; padding: 8px; overflow: hidden; }
+  .side { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .side-label { font-size: 11px; text-align: center; color: #c9a84c; padding: 2px 0; }
+  .row { flex: 1; display: flex; gap: 4px; justify-content: center; align-items: stretch; }
   .row.front { border-bottom: 1px dashed #4a3a2a; padding-bottom: 4px; }
   .card {
-    flex: 1;
-    max-width: 80px;
-    background: #3a2a1a;
-    border-radius: 6px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 9px;
-    text-align: center;
-    padding: 3px;
-    border: 1px solid #5a4a3a;
-    cursor: pointer;
-    transition: border-color 0.15s, transform 0.1s;
-    position: relative;
-    min-height: 70px;
+    flex: 1; max-width: 80px; background: #3a2a1a; border-radius: 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 9px; text-align: center; padding: 3px;
+    border: 2px solid #5a4a3a; cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s; min-height: 74px; position: relative;
   }
-  .card.selected { border-color: #c9a84c; box-shadow: 0 0 8px #c9a84c88; transform: scale(1.04); }
+  .card.quality-common { border-color: #6a5a4a; }
+  .card.quality-rare { border-color: #4a7ac9; }
+  .card.quality-epic { border-color: #a04ac9; }
+  .card.quality-legend { border-color: #e8b84c; box-shadow: 0 0 6px #e8b84c66; }
+  .card.selected { border-color: #fff; transform: scale(1.04); }
   .card.dead { opacity: 0.35; filter: grayscale(1); }
   .card .name { font-weight: bold; font-size: 10px; color: #f0e6d0; line-height: 1.1; }
+  .card .role { font-size: 8px; color: #c9a84c; }
   .card .era { font-size: 8px; color: #a09070; }
-  .card .hp-bar {
-    width: 100%; height: 3px; background: #1a1008; border-radius: 2px; margin-top: 3px; overflow: hidden;
-  }
+  .card .hp-bar { width: 100%; height: 3px; background: #1a1008; border-radius: 2px; margin-top: 3px; overflow: hidden; }
   .card .hp-fill { height: 100%; background: #4a8; transition: width 0.3s; }
-  #divider {
-    width: 2px;
-    background: linear-gradient(to bottom, transparent, #c9a84c, transparent);
-    margin: 10px 0;
-  }
-  #battle-log {
-    background: #221a14;
-    border: 1px solid #3a2a1a;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 11px;
-    line-height: 1.5;
-    height: 90px;
-    overflow-y: auto;
-    color: #b0a080;
-    margin: 0 8px;
-  }
+  #divider { width: 2px; background: linear-gradient(to bottom, transparent, #c9a84c, transparent); margin: 10px 0; }
+  #battle-log { background: #221a14; border: 1px solid #3a2a1a; border-radius: 8px; padding: 6px 10px; font-size: 11px; line-height: 1.5; height: 80px; overflow-y: auto; color: #b0a080; margin: 0 8px; }
   #battle-log .highlight { color: #e8b84c; }
-  #combo-hint {
-    font-size: 11px;
-    color: #e8b84c;
-    text-align: center;
-    padding: 2px;
-    min-height: 16px;
-  }
-  #bottom-bar {
-    background: #2a1f1a;
-    padding: 8px 10px;
-    display: flex;
-    gap: 6px;
-    border-top: 1px solid #4a3a2a;
-  }
-  button {
-    flex: 1;
-    padding: 10px 6px;
-    border: none;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: bold;
-    background: #c9a84c;
-    color: #1a1410;
-    cursor: pointer;
-  }
+  #combo-hint { font-size: 11px; color: #e8b84c; text-align: center; padding: 2px; min-height: 16px; }
+  #bottom-bar { background: #2a1f1a; padding: 8px 10px; display: flex; gap: 4px; border-top: 1px solid #4a3a2a; flex-wrap: wrap; }
+  button { flex: 1; padding: 10px 4px; border: none; border-radius: 8px; font-size: 11px; font-weight: bold; background: #c9a84c; color: #1a1410; cursor: pointer; min-width: 70px; }
   button:active { opacity: 0.7; }
   button:disabled { background: #555; color: #999; }
+  #btn-recruit { background: #4a7ac9; color: #fff; }
+  #btn-intervene { background: #a04ac9; color: #fff; }
 </style>
 </head>
 <body>
 
 <div id="top-bar">
-  <span>⚔️ Danh Tướng Việt 6v6</span>
+  <span>⚔️ Danh Tướng Việt</span>
   <span id="turn-display">Lượt: 1</span>
 </div>
 
@@ -151,76 +75,103 @@
   <button id="btn-start" onclick="startBattle()">Bắt đầu</button>
   <button id="btn-attack" onclick="playerAttack()" disabled>Tấn công</button>
   <button id="btn-combo" onclick="tryCombo()" disabled>Hợp kích</button>
+  <button id="btn-recruit" onclick="recruitGeneral()" disabled>Chiêu mộ</button>
+  <button id="btn-intervene" onclick="intervene()" disabled>Chỉ huy (1)</button>
 </div>
 
 <!-- Phần 2 JavaScript dán vào đây -->
+
 <script>
-// ===== Dữ liệu 12 danh tướng Việt Nam =====
+// ===== Dữ liệu 12 danh tướng Việt Nam, mở rộng phẩm chất + vai trò =====
 const ALL_GENERALS = [
   { id: 'ngo_quyen', name: 'Ngô Quyền', era: 'Nhà Ngô', hp: 100, atk: 18, row: 'front',
-    comboWith: 'tran_hung_dao', comboName: 'Bạch Đằng Song Hùng' },
+    quality: 'legend', role: 'Tiên Phong',
+    comboWith: 'tran_hung_dao', comboName: 'Bạch Đằng Song Hùng',
+    skill: 'Bạch Đằng quyết chiến: tăng công bản thân 20% trong 2 lượt.' },
   { id: 'le_hoan', name: 'Lê Hoàn', era: 'Tiền Lê', hp: 110, atk: 16, row: 'front',
-    comboWith: 'ly_thuong_kiet', comboName: 'Phá Tống Liên Kích' },
+    quality: 'epic', role: 'Thống Lĩnh',
+    comboWith: 'ly_thuong_kiet', comboName: 'Phá Tống Liên Kích',
+    skill: 'Tiên phong phá trận: đánh lan 2 mục tiêu hàng trước.' },
   { id: 'ly_thuong_kiet', name: 'Lý Thường Kiệt', era: 'Nhà Lý', hp: 95, atk: 20, row: 'front',
-    comboWith: 'le_hoan', comboName: 'Phá Tống Liên Kích' },
+    quality: 'legend', role: 'Thống Lĩnh',
+    comboWith: 'le_hoan', comboName: 'Phá Tống Liên Kích',
+    skill: 'Phạt Tống: gây sát thương xuyên hàng sau.' },
   { id: 'tran_hung_dao', name: 'Trần Hưng Đạo', era: 'Nhà Trần', hp: 120, atk: 17, row: 'front',
-    comboWith: 'ngo_quyen', comboName: 'Bạch Đằng Song Hùng' },
+    quality: 'legend', role: 'Hộ Vệ',
+    comboWith: 'ngo_quyen', comboName: 'Bạch Đằng Song Hùng',
+    skill: 'Hào khí Đông A: giảm 30% sát thương nhận vào.' },
   { id: 'pham_ngu_lao', name: 'Phạm Ngũ Lão', era: 'Nhà Trần', hp: 90, atk: 19, row: 'back',
-    comboWith: 'tran_quang_khai', comboName: 'Hàm Tử Đồng Tâm' },
+    quality: 'epic', role: 'Sát Thủ',
+    comboWith: 'tran_quang_khai', comboName: 'Hàm Tử Đồng Tâm',
+    skill: 'Đâm giáo: đánh mục tiêu máu thấp nhất.' },
   { id: 'tran_quang_khai', name: 'Trần Quang Khải', era: 'Nhà Trần', hp: 88, atk: 18, row: 'back',
-    comboWith: 'pham_ngu_lao', comboName: 'Hàm Tử Đồng Tâm' },
+    quality: 'epic', role: 'Hỗ Trợ',
+    comboWith: 'pham_ngu_lao', comboName: 'Hàm Tử Đồng Tâm',
+    skill: 'Hồi sinh: hồi 15% máu cho đồng đội thấp máu nhất.' },
   { id: 'le_loi', name: 'Lê Lợi', era: 'Lê Sơ', hp: 105, atk: 19, row: 'front',
-    comboWith: 'nguyen_trai', comboName: 'Lam Sơn Phục Quốc' },
+    quality: 'legend', role: 'Tiên Phong',
+    comboWith: 'nguyen_trai', comboName: 'Lam Sơn Phục Quốc',
+    skill: 'Khởi nghĩa: tăng 15% công toàn đội 1 lượt.' },
   { id: 'nguyen_trai', name: 'Nguyễn Trãi', era: 'Lê Sơ', hp: 80, atk: 22, row: 'back',
-    comboWith: 'le_loi', comboName: 'Lam Sơn Phục Quốc' },
+    quality: 'legend', role: 'Mưu Sĩ',
+    comboWith: 'le_loi', comboName: 'Lam Sơn Phục Quốc',
+    skill: 'Bình Ngô sách: giảm công địch 20% 1 lượt.' },
   { id: 'nguyen_hue', name: 'Nguyễn Huệ', era: 'Tây Sơn', hp: 100, atk: 24, row: 'front',
-    comboWith: 'tran_hung_dao', comboName: 'Thần Tốc Xung Kích' },
+    quality: 'legend', role: 'Sát Thủ',
+    comboWith: 'dinh_bo_linh', comboName: 'Thần Tốc Xung Kích',
+    skill: 'Thần tốc: đánh 2 lần liên tiếp.' },
   { id: 'dinh_bo_linh', name: 'Đinh Bộ Lĩnh', era: 'Nhà Đinh', hp: 105, atk: 17, row: 'front',
-    comboWith: 'le_hoan', comboName: 'Thái Bình Thống Nhất' },
+    quality: 'epic', role: 'Hộ Vệ',
+    comboWith: 'nguyen_hue', comboName: 'Thần Tốc Xung Kích',
+    skill: 'Cờ lau dẹp loạn: tăng máu bản thân 20%.' },
   { id: 'ly_cong_uan', name: 'Lý Công Uẩn', era: 'Nhà Lý', hp: 90, atk: 18, row: 'back',
-    comboWith: 'ly_thuong_kiet', comboName: 'Dời Đô Định Quốc' },
+    quality: 'epic', role: 'Mưu Sĩ',
+    comboWith: 'ly_thuong_kiet', comboName: 'Dời Đô Định Quốc',
+    skill: 'Chiếu dời đô: hồi 10% máu toàn đội.' },
   { id: 'tran_nhat_duat', name: 'Trần Nhật Duật', era: 'Nhà Trần', hp: 95, atk: 19, row: 'back',
-    comboWith: 'tran_hung_dao', comboName: 'Đông A Kiệt Xuất' }
+    quality: 'rare', role: 'Hỗ Trợ',
+    comboWith: 'tran_hung_dao', comboName: 'Đông A Kiệt Xuất',
+    skill: 'Ngoại giao: giảm sát thương địch 15% 1 lượt.' }
 ];
 
-// ===== Trạng thái trận đấu =====
+// ===== Trạng thái =====
 let playerTeam = [];
 let enemyTeam = [];
 let turn = 1;
 let battleActive = false;
 let selectedPlayerIndex = -1;
+let interveneUsed = false;
 
-// ===== Khởi tạo đội hình: 6 tướng mỗi bên, 3 front 3 back =====
+// ===== Xây unit =====
+function buildUnit(id) {
+  const base = ALL_GENERALS.find(g => g.id === id);
+  return { ...base, maxHp: base.hp, alive: true };
+}
+
+// ===== Khởi tạo đội hình cố định (3 front 3 back) =====
 function initTeams() {
-  // Người chơi: 6 tướng đầu, đảm bảo 3 front + 3 back
   const playerPicks = ['ngo_quyen', 'tran_hung_dao', 'le_loi',
                        'pham_ngu_lao', 'nguyen_trai', 'ly_cong_uan'];
   const enemyPicks = ['le_hoan', 'ly_thuong_kiet', 'nguyen_hue',
                       'tran_quang_khai', 'dinh_bo_linh', 'tran_nhat_duat'];
-
-  playerTeam = playerPicks.map(id => buildUnit(id));
-  enemyTeam = enemyPicks.map(id => buildUnit(id));
+  playerTeam = playerPicks.map(buildUnit);
+  enemyTeam = enemyPicks.map(buildUnit);
 }
 
-function buildUnit(id) {
-  const base = ALL_GENERALS.find(g => g.id === id);
-  return { ...base, maxHp: base.hp, alive: true, hasActed: false };
-}
-
-// ===== Render thẻ tướng =====
+// ===== Render thẻ có phẩm chất + vai trò =====
 function renderCard(unit, side, index) {
   const hpPercent = Math.max(0, (unit.hp / unit.maxHp) * 100);
   const selectedClass = (side === 'player' && index === selectedPlayerIndex) ? ' selected' : '';
   const deadClass = unit.alive ? '' : ' dead';
-  return `<div class="card${selectedClass}${deadClass}" onclick="selectCard(${index}, '${side}')">
+  return `<div class="card quality-${unit.quality}${selectedClass}${deadClass}" onclick="selectCard(${index}, '${side}')">
     <div class="name">${unit.alive ? unit.name : '☠'}</div>
+    <div class="role">${unit.role}</div>
     <div class="era">${unit.era}</div>
     <div class="hp-bar"><div class="hp-fill" style="width:${hpPercent}%"></div></div>
   </div>`;
 }
 
 function renderRow(team, side, rowType) {
-  // Lọc theo hàng, giữ index gốc để chọn đúng
   const filtered = team.map((u, i) => ({ unit: u, originalIndex: i }))
                        .filter(x => x.unit.row === rowType);
   return filtered.map(x => renderCard(x.unit, side, x.originalIndex)).join('');
@@ -232,6 +183,8 @@ function renderAll() {
   document.getElementById('enemy-front').innerHTML = renderRow(enemyTeam, 'enemy', 'front');
   document.getElementById('enemy-back').innerHTML = renderRow(enemyTeam, 'enemy', 'back');
   document.getElementById('turn-display').textContent = `Lượt: ${turn}`;
+  document.getElementById('btn-intervene').textContent = interveneUsed ? 'Đã dùng' : 'Chỉ huy (1)';
+  document.getElementById('btn-intervene').disabled = interveneUsed || !battleActive;
 }
 
 // ===== Chọn thẻ =====
@@ -250,13 +203,13 @@ function checkComboHint() {
   const selected = playerTeam[selectedPlayerIndex];
   const partner = playerTeam.find(u => u.id === selected.comboWith && u.alive);
   if (partner) {
-    hintEl.textContent = `⚡ Hợp kích: ${selected.name} + ${partner.name} → ${selected.comboName}`;
+    hintEl.textContent = `⚡ ${selected.name} + ${partner.name} → ${selected.comboName}`;
   } else {
     hintEl.textContent = '';
   }
 }
 
-// ===== Chọn mục tiêu: ưu tiên hàng trước còn sống =====
+// ===== Chọn mục tiêu ưu tiên hàng trước =====
 function pickTarget(team) {
   const frontAlive = team.filter(u => u.alive && u.row === 'front');
   if (frontAlive.length > 0) return frontAlive[0];
@@ -264,94 +217,111 @@ function pickTarget(team) {
   return backAlive.length > 0 ? backAlive[0] : null;
 }
 
-// ===== Chiến đấu =====
+// ===== Log =====
 function log(msg) {
   const el = document.getElementById('battle-log');
   el.innerHTML += `<div>${msg}</div>`;
   el.scrollTop = el.scrollHeight;
 }
 
+// ===== Bắt đầu =====
 function startBattle() {
   initTeams();
   turn = 1;
   battleActive = true;
   selectedPlayerIndex = -1;
+  interveneUsed = false;
   document.getElementById('battle-log').innerHTML = '';
   document.getElementById('combo-hint').textContent = '';
   document.getElementById('btn-start').disabled = true;
   document.getElementById('btn-attack').disabled = false;
   document.getElementById('btn-combo').disabled = false;
+  document.getElementById('btn-recruit').disabled = false;
   document.getElementById('btn-start').textContent = 'Bắt đầu';
   log('⚔️ Trận chiến 6v6 bắt đầu!');
   renderAll();
 }
 
+// ===== Chiêu mộ: random 1 tướng từ pool, thêm vào nếu đội chưa đủ 6 =====
+function recruitGeneral() {
+  if (!battleActive) { log('Chưa vào trận.'); return; }
+  if (playerTeam.length >= 6) { log('Đội đã đủ 6 tướng.'); return; }
+  const candidates = ALL_GENERALS.filter(g => !playerTeam.some(p => p.id === g.id));
+  if (candidates.length === 0) { log('Đã chiêu mộ hết tướng có thể.'); return; }
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  playerTeam.push(buildUnit(pick.id));
+  log(`<span class="highlight">Chiêu mộ thành công: ${pick.name} (${pick.quality}, ${pick.role})!</span>`);
+  renderAll();
+}
+
+// ===== Tấn công thường =====
 function playerAttack() {
-  if (!battleActive || selectedPlayerIndex < 0) {
-    log('Hãy chọn một tướng trước.');
-    return;
-  }
+  if (!battleActive || selectedPlayerIndex < 0) { log('Hãy chọn một tướng trước.'); return; }
   const attacker = playerTeam[selectedPlayerIndex];
   if (!attacker.alive) return;
-
   const target = pickTarget(enemyTeam);
   if (!target) return;
 
   const dmg = attacker.atk + Math.floor(Math.random() * 6);
   target.hp -= dmg;
-  log(`<span class="highlight">${attacker.name}</span> đánh ${target.name} (${target.row === 'front' ? 'trước' : 'sau'}), ${dmg} sát thương.`);
-
+  log(`<span class="highlight">${attacker.name}</span> đánh ${target.name}, ${dmg} sát thương.`);
   if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
-
   selectedPlayerIndex = -1;
   renderAll();
   checkBattleEnd();
 }
 
+// ===== Hợp kích =====
 function tryCombo() {
-  if (!battleActive || selectedPlayerIndex < 0) {
-    log('Hãy chọn một tướng trước.');
-    return;
-  }
+  if (!battleActive || selectedPlayerIndex < 0) { log('Hãy chọn một tướng trước.'); return; }
   const a = playerTeam[selectedPlayerIndex];
   if (!a.alive) return;
-
   const b = playerTeam.find(u => u.id === a.comboWith && u.alive);
-  if (!b) {
-    log('Không tìm thấy tướng hợp kích còn sống trong đội.');
-    return;
-  }
-
+  if (!b) { log('Không tìm thấy tướng hợp kích còn sống.'); return; }
   const target = pickTarget(enemyTeam);
   if (!target) return;
 
   const dmg = (a.atk + b.atk) * 2 + Math.floor(Math.random() * 10);
   target.hp -= dmg;
   log(`<span class="highlight">⚡ HỢP KÍCH: ${a.comboName}!</span> ${a.name} + ${b.name} gây ${dmg} sát thương lên ${target.name}!`);
-
   if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
-
   selectedPlayerIndex = -1;
   renderAll();
   checkBattleEnd();
 }
 
+// ===== [Phần 3] Can thiệp một lần/trận: đổi mục tiêu sang hàng sau =====
+function intervene() {
+  if (!battleActive || interveneUsed) return;
+  if (selectedPlayerIndex < 0) { log('Chọn tướng trước khi chỉ huy.'); return; }
+  const attacker = playerTeam[selectedPlayerIndex];
+  if (!attacker || !attacker.alive) return;
+
+  const backAlive = enemyTeam.filter(u => u.alive && u.row === 'back');
+  if (backAlive.length === 0) { log('Không có mục tiêu hàng sau còn sống.'); return; }
+
+  const target = backAlive[0];
+  const dmg = attacker.atk * 2 + Math.floor(Math.random() * 6);
+  target.hp -= dmg;
+  log(`<span class="highlight">🎯 CHỈ HUY: ${attacker.name} đánh xuyên hàng, gây ${dmg} sát thương lên ${target.name}!</span>`);
+  if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
+
+  interveneUsed = true;
+  selectedPlayerIndex = -1;
+  renderAll();
+  checkBattleEnd();
+}
+
+// ===== Kiểm tra kết thúc =====
 function checkBattleEnd() {
   const playerAlive = playerTeam.filter(u => u.alive).length;
   const enemyAlive = enemyTeam.filter(u => u.alive).length;
-  if (enemyAlive === 0) {
-    battleActive = false;
-    log('🏆 Chiến thắng!');
-    disableButtons();
-  } else if (playerAlive === 0) {
-    battleActive = false;
-    log('💀 Thất bại...');
-    disableButtons();
-  } else {
-    enemyTurn();
-  }
+  if (enemyAlive === 0) { battleActive = false; log('🏆 Chiến thắng!'); disableButtons(); }
+  else if (playerAlive === 0) { battleActive = false; log('💀 Thất bại...'); disableButtons(); }
+  else { enemyTurn(); }
 }
 
+// ===== Lượt địch (tự động, giữ nguyên) =====
 function enemyTurn() {
   const enemy = enemyTeam.find(u => u.alive);
   if (!enemy) return;
@@ -360,9 +330,8 @@ function enemyTurn() {
 
   const dmg = enemy.atk + Math.floor(Math.random() * 5);
   target.hp -= dmg;
-  log(`${enemy.name} phản công ${target.name} (${target.row === 'front' ? 'trước' : 'sau'}), ${dmg} sát thương.`);
+  log(`${enemy.name} phản công ${target.name}, ${dmg} sát thương.`);
   if (target.hp <= 0) { target.hp = 0; target.alive = false; log(`${target.name} đã bị hạ!`); }
-
   turn++;
   renderAll();
   checkBattleEnd();
@@ -371,15 +340,16 @@ function enemyTurn() {
 function disableButtons() {
   document.getElementById('btn-attack').disabled = true;
   document.getElementById('btn-combo').disabled = true;
+  document.getElementById('btn-recruit').disabled = true;
+  document.getElementById('btn-intervene').disabled = true;
   document.getElementById('btn-start').disabled = false;
   document.getElementById('btn-start').textContent = 'Chơi lại';
   selectedPlayerIndex = -1;
 }
 
-// Khởi tạo hiển thị ban đầu
+// Khởi tạo
 initTeams();
 renderAll();
 </script>
-
 </body>
 </html>
